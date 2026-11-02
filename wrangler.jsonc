@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // "name" becomes part of the *.workers.dev URL until a custom domain is attached —
   // Master Spec §21: never hard-code a production domain anywhere in application logic.
-  "name": "dalolx",
+  "name": "www",
   "main": "worker.ts",
   "compatibility_date": "2025-01-01",
   "compatibility_flags": ["nodejs_compat"],
