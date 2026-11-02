@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
+        with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Apply migrations to production
         # Phase 11: the bare `supabase` binary is not on PATH in a runner (it is an npm devDependency), and

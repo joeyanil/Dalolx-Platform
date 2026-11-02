@@ -29,7 +29,7 @@ jobs:
         # not been empirically run end-to-end. Verify on the first real PR.
 
       - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
+        with: { node-version: 22, cache: npm }
       - run: npm ci
 
       - name: Dependency vulnerability scan (WARNING — see note)
