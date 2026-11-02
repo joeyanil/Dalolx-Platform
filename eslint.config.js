@@ -1,19 +1,6 @@
-import { fileURLToPath } from "node:url";
-import path from "node:path";
-import { FlatCompat } from "@eslint/eslintrc";
-
-// eslint-config-next is published in the legacy .eslintrc-extends format,
-// not natively as a flat config — confirmed by inspecting its own index.js
-// during Blocker 4 remediation (it uses @rushstack/eslint-patch internally,
-// which only makes sense in that legacy resolution model). FlatCompat is
-// the bridge Next.js's own documentation specifies for flat-config projects;
-// a direct `import next from "eslint-config-next"` (the original, broken
-// version of this file) resolves to a CommonJS module object, not a usable
-// flat-config array, which is what was actually causing `npm run lint` to
-// fail before this fix.
-const compat = new FlatCompat({
-  baseDirectory: path.dirname(fileURLToPath(import.meta.url)),
-});
+// eslint-config-next 16 ships native flat configs, so no FlatCompat bridge is needed.
+import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
+import nextTypescript from "eslint-config-next/typescript";
 
 export default [
   // "next lint" (Next's own CLI wrapper) auto-ignores .next/**, node_modules/**,
@@ -26,9 +13,20 @@ export default [
   // .d.ts stubs — found by actually running `next build` then `lint` back to
   // back this session, not by inspecting this file in isolation.
   { ignores: [".next/**", ".open-next/**", ".wrangler/**", "next-env.d.ts"] },
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
+  ...nextCoreWebVitals,
+  ...nextTypescript,
   {
     rules: {
+      // eslint-config-next 16 enables React-Compiler-era rules that flag long-standing, working patterns
+      // (setState in effects for mount flags, Date.now() in server components, a deliberate full-page redirect after
+      // account deletion). Kept visible as warnings; tighten them when those components are refactored.
+      "react-hooks/set-state-in-effect": "warn",
+      "react-hooks/purity": "warn",
+      "react-hooks/refs": "warn",
+      "react-hooks/static-components": "warn",
+      "react-hooks/immutability": "warn",
+      "@next/next/no-location-assign-relative-destination": "warn",
+      "import/no-anonymous-default-export": "warn",
       // Underscore-prefixed names are the conventional "intentionally unused" marker (mock signatures,
       // positional placeholders). Everything else unused is still reported.
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
