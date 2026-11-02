@@ -1,0 +1,116 @@
+name: Backup
+# Scheduled, encrypted, independent backups (Invariant 18; 11_AUDIT_BACKUP_RECOVERY_SPEC.md §5-7).
+# Daily => RPO <= 24h (spec §7). Runbook: docs/runbooks/backup-restore.md.
+on:
+  schedule:
+    - cron: "17 2 * * *"   # off the hour on purpose: top-of-hour runs are the most likely to be delayed
+  workflow_dispatch:
+
+# Invariant 19 (credential isolation): this workflow runs in its OWN GitHub environment, "backup". The backup
+# destination credentials and the database read credential exist only there; the deploy workflow (environment
+# "production") cannot read them, and this workflow cannot read the deploy/Cloudflare secrets.
+# The AGE PRIVATE KEY is not stored anywhere in GitHub: CI can encrypt, but can never decrypt.
+permissions:
+  contents: read
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    environment: backup
+    timeout-minutes: 30
+    # An EMPTY scratch database to prove every dump restores before it is uploaded. Same major as Supabase's Postgres.
+    services:
+      scratch:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: scratch }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools (pg_dump must be at least as new as the server)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17 age rclone jq
+      - name: Dump, test-restore, encrypt, upload
+        run: ./scripts/backup/backup-db.sh
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          SCRATCH_RESTORE_URL: postgresql://postgres:scratch@localhost:5432/postgres
+          BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          BACKUP_S3_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+          BACKUP_S3_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+
+  files:
+    runs-on: ubuntu-latest
+    environment: backup
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq rclone
+      - name: Copy critical R2 categories (encrypted)
+        run: ./scripts/backup/backup-r2.sh
+        env:
+          B2_ENDPOINT: ${{ secrets.BACKUP_B2_ENDPOINT }}
+          B2_BUCKET_NAME: ${{ secrets.BACKUP_B2_BUCKET_NAME }}
+          B2_READ_KEY_ID: ${{ secrets.BACKUP_B2_READ_KEY_ID }}
+          B2_READ_APPLICATION_KEY: ${{ secrets.BACKUP_B2_READ_APPLICATION_KEY }}
+          BACKUP_CRYPT_PASSWORD: ${{ secrets.BACKUP_CRYPT_PASSWORD }}
+          BACKUP_CRYPT_SALT: ${{ secrets.BACKUP_CRYPT_SALT }}
+          BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          BACKUP_S3_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+          BACKUP_S3_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+
+  # Invariant 20: the schema changes ONLY through supabase/migrations. Compare production with what the files produce,
+  # and re-check its security posture. Read-only on production. Same weekly cadence is overkill-safe: it is cheap.
+  drift:
+    runs-on: ubuntu-latest
+    environment: backup
+    timeout-minutes: 20
+    services:
+      scratch:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: scratch }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+      - name: Check production against the migrations
+        run: ./scripts/check-migration-drift.sh
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          SCRATCH_URL: postgresql://postgres:scratch@localhost:5432/postgres
+
+  # "Never fail silently" (01 §7). GitHub also emails a failed scheduled run, but an email is easy to miss; an open
+  # issue is a visible to-do. One open issue at a time, so a multi-day outage does not create a pile.
+  alert:
+    needs: [database, files, drift]
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open a backup-failure issue (unless one is already open)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create backup-failure --color B60205 --description "Scheduled backup failed" 2>/dev/null || true
+          if [ -z "$(gh issue list --label backup-failure --state open --json number --jq '.[0].number')" ]; then
+            gh issue create --label backup-failure --title "Scheduled backup / drift check FAILED" \
+              --body "A scheduled backup or migration-drift run failed: $RUN_URL. Until it is fixed there is no fresh backup; RPO target is 24h. See docs/runbooks/backup-restore.md."
+          fi

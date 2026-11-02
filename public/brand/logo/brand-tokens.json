@@ -1,0 +1,19 @@
+{
+  "name": "Dalolx",
+  "concept": "Convergence X",
+  "colors": {
+    "cyan": "#5CE3FC",
+    "blue": "#5A7BFF",
+    "violet": "#7B4DFF",
+    "magenta": "#EE48BB",
+    "dark": "#0B0E17",
+    "white": "#F4F7FC",
+    "black": "#080A0F"
+  },
+  "motion": {
+    "gradientDurationSeconds": 16,
+    "easing": "linear",
+    "repeat": "infinite"
+  },
+  "typeDirection": "Geometric rounded lowercase wordmark; outlines embedded as SVG paths"
+}

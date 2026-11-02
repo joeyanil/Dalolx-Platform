@@ -1,0 +1,133 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+
+# A passing run of this workflow against main IS the release
+# (01_SYSTEM_ARCHITECTURE.md §2) — there is no separate promotion step because
+# there is no separate environment to promote into.
+#
+# Blocker 5 remediation: this workflow previously deployed a Worker with NONE
+# of its own runtime secrets provisioned — `wrangler deploy` alone does not
+# push application env vars, only the code + the bindings declared in
+# wrangler.jsonc. The "Provision runtime secrets" step below is the fix.
+# Deploy credentials (SUPABASE_ACCESS_TOKEN, CLOUDFLARE_API_TOKEN, ...) and
+# application runtime secrets (SUPABASE_SERVICE_ROLE_KEY, B2_*, ...) are kept
+# conceptually and mechanically separate: the former authenticate the tools
+# THIS WORKFLOW runs, the latter are what the deployed Worker itself reads at
+# request time. Every value below is a GitHub Actions encrypted secret,
+# referenced by name — never printed, never written to a file, never present
+# in a log line.
+# Least privilege (Phase 11): deployment authenticates to Cloudflare/Supabase with its own secrets; the GitHub token only reads the repo.
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - name: Apply migrations to production
+        # Phase 11: the bare `supabase` binary is not on PATH in a runner (it is an npm devDependency), and
+        # `db push` needs a linked project. Migrations are additive-first (blueprint §11 Rollback), so an
+        # application rollback never meets an incompatible schema.
+        run: |
+          npx supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+          npx supabase db push --password "$SUPABASE_DB_PASSWORD"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+      - name: Build (NEXT_PUBLIC_* are inlined at BUILD time)
+        # Phase 10 finding: NEXT_PUBLIC_* values are baked into the client bundle by `next build`.
+        # Previously the build ran with none of them set (they were only pushed to the Worker as
+        # runtime secrets afterwards), so the browser client would ship `undefined` for the
+        # Supabase URL/anon key. These three are public by design (the anon key is protected by
+        # RLS), so passing them to the build step is correct; NO server-only secret is given to it.
+        run: npm run cf:build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.APP_NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.APP_NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_APP_URL: ${{ vars.APP_URL }}
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+          NEXT_PUBLIC_CONTACT_EMAIL_SECONDARY: ${{ vars.CONTACT_EMAIL_SECONDARY }}
+
+      - name: Audit the built client output for secrets (BLOCKING — before anything is deployed)
+        # Exact-match against the REAL secret values (strongest check) plus pattern + name checks.
+        # Runs before `wrangler deploy` so a leaking build never goes live. Values are only in this
+        # step's env, GitHub masks them in logs, and the script prints finding locations, never values.
+        run: node scripts/audit-bundle-secrets.mjs
+        env:
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.APP_NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.APP_SUPABASE_SERVICE_ROLE_KEY }}
+          B2_APPLICATION_KEY: ${{ secrets.APP_B2_APPLICATION_KEY }}
+          B2_KEY_ID: ${{ secrets.APP_B2_KEY_ID }}
+          RESEND_API_KEY: ${{ secrets.APP_RESEND_API_KEY }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.APP_TURNSTILE_SECRET_KEY }}
+          CRON_SECRET: ${{ secrets.APP_CRON_SECRET }}
+
+      - name: Provision application runtime secrets on the Worker
+        # `wrangler secret put` reads the value from stdin and stores it as a
+        # Worker secret binding — this is the correct Cloudflare-native
+        # mechanism for runtime application secrets (e.g. storage credentials). Each value comes directly from a GitHub Actions secret
+        # and is piped straight into wrangler; it is never assigned to a
+        # shell variable that could appear in a `set -x` trace or a
+        # `services.*.env` block some other step might log.
+        run: |
+          echo "${{ secrets.APP_NEXT_PUBLIC_SUPABASE_URL }}"      | npx wrangler secret put NEXT_PUBLIC_SUPABASE_URL
+          echo "${{ secrets.APP_NEXT_PUBLIC_SUPABASE_ANON_KEY }}" | npx wrangler secret put NEXT_PUBLIC_SUPABASE_ANON_KEY
+          echo "${{ secrets.APP_SUPABASE_SERVICE_ROLE_KEY }}"     | npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+          echo "${{ secrets.APP_B2_ENDPOINT }}"                   | npx wrangler secret put B2_ENDPOINT
+          echo "${{ secrets.APP_B2_KEY_ID }}"              | npx wrangler secret put B2_KEY_ID
+          echo "${{ secrets.APP_B2_APPLICATION_KEY }}"          | npx wrangler secret put B2_APPLICATION_KEY
+          echo "${{ secrets.APP_B2_BUCKET_NAME }}"                | npx wrangler secret put B2_BUCKET_NAME
+          echo "${{ secrets.APP_RESEND_API_KEY }}"                | npx wrangler secret put RESEND_API_KEY
+          # Phase 10: these two were read by the app but never provisioned. Without CRON_SECRET the
+          # cron route is permanently locked (fail-closed → every call 401); without
+          # NOTIFICATION_EMAIL_FROM the Resend adapter throws on every send.
+          echo "${{ secrets.APP_CRON_SECRET }}"                  | npx wrangler secret put CRON_SECRET
+          echo "${{ secrets.APP_NOTIFICATION_EMAIL_FROM }}"      | npx wrangler secret put NOTIFICATION_EMAIL_FROM
+          # Turnstile is optional until launch (the server skips verification while unset).
+          if [ -n "${{ secrets.APP_TURNSTILE_SECRET_KEY }}" ]; then
+            echo "${{ secrets.APP_TURNSTILE_SECRET_KEY }}"       | npx wrangler secret put TURNSTILE_SECRET_KEY
+          fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      - name: Deploy to Cloudflare Workers
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      - name: Verify required runtime configuration exists (names only, never values)
+        # `wrangler secret list` returns secret NAMES only — Cloudflare's API
+        # does not return values through this endpoint at all, so there is no
+        # value to accidentally print here even by mistake.
+        run: |
+          REQUIRED="NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY B2_ENDPOINT B2_KEY_ID B2_APPLICATION_KEY B2_BUCKET_NAME RESEND_API_KEY CRON_SECRET NOTIFICATION_EMAIL_FROM"
+          PRESENT=$(npx wrangler secret list | grep -o '"name": *"[^"]*"' | sed 's/.*"name": *"\(.*\)"/\1/')
+          MISSING=""
+          for key in $REQUIRED; do
+            echo "$PRESENT" | grep -qx "$key" || MISSING="$MISSING $key"
+          done
+          if [ -n "$MISSING" ]; then
+            echo "::error::missing required Worker secret(s):$MISSING"
+            exit 1
+          fi
+          echo "all required runtime secret names are present on the Worker"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      - name: Deployment smoke check
+        run: |
+          curl -sf "https://${{ vars.CLOUDFLARE_WORKER_HOSTNAME }}/api/health" || exit 1
+          curl -sf "https://${{ vars.CLOUDFLARE_WORKER_HOSTNAME }}/" -o /dev/null || exit 1
+
+      # The former post-deploy "grep for 3 strings" leak check was replaced by the pre-deploy
+      # `scripts/audit-bundle-secrets.mjs` step above (a leak is now caught BEFORE it goes live,
+      # and it checks all six server-only secrets plus pattern/name rules, not three literals).

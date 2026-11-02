@@ -1,0 +1,115 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Least privilege (Phase 11): the token can read the repo and PR metadata (gitleaks lists the PR's commits), nothing else.
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }  # full history needed for secret scanning below
+
+      # --- Blocker 8: security scanning, classified per
+      # DALOLX_SECURITY_HTTP_HARDENING_ARCHITECTURE.md §14 ---
+
+      - name: Secret scanning (BLOCKING)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITLEAKS_ENABLE_COMMENTS: false
+        # NOTE: this action could not be executed from this remediation's
+        # sandbox (no network path to the action's own distribution) — the
+        # YAML is correct and follows gitleaks' documented usage, but it has
+        # not been empirically run end-to-end. Verify on the first real PR.
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+
+      - name: Dependency vulnerability scan (WARNING — see note)
+        # [NEEDS DECISION, documented in the remediation report]: two real
+        # vulnerabilities exist today (postcss via Next's own bundled copy,
+        # critical `tar` via the Supabase CLI devDependency) whose only
+        # available fixes are major-version bumps (Next 16, Supabase CLI 2.x)
+        # this remediation deliberately did not force through — "do not
+        # change major framework versions without explicit justification."
+        # WARNING rather than BLOCKING until that upgrade is deliberately
+        # scoped and validated; promote to BLOCKING once resolved or once a
+        # non-major patch becomes available.
+        run: npm audit --audit-level=high || echo "::warning::dependency vulnerabilities present — see remediation report NEEDS DECISION section"
+
+      - name: Forbidden service-role usage outside src/server/** (BLOCKING)
+        run: |
+          VIOLATIONS=$(grep -rl "SUPABASE_SERVICE_ROLE_KEY" src/ --include="*.ts" --include="*.tsx" 2>/dev/null | grep -v "^src/server/" || true)
+          if [ -n "$VIOLATIONS" ]; then
+            echo "::error::service-role key referenced outside src/server/**:"
+            echo "$VIOLATIONS"
+            exit 1
+          fi
+
+      - name: Wildcard CORS check (BLOCKING)
+        # Phase 10: this previously grepped a root-level `middleware.ts` that has not existed
+        # since the file moved to src/middleware.ts — grep's "no such file" went to /dev/null,
+        # so the guard passed vacuously. It now scans src/ (which includes src/middleware.ts)
+        # and tests/unit/hardening/ci-guards.test.ts fails if a guard ever points at a path
+        # that does not exist again.
+        run: |
+          if grep -rn "Access-Control-Allow-Origin.*\*" src/; then
+            echo "::error::wildcard CORS origin found"; exit 1
+          fi
+
+      # The former "CSP unsafe-inline check" grep is intentionally gone: it could never pass
+      # once founder-approved Addendum A (route-aware CSP) allows 'unsafe-inline' for script-src
+      # on PUBLIC marketing pages only. The real invariant — private/auth/API routes never get
+      # 'unsafe-inline' — is asserted behaviourally in tests/unit/security/middleware-headers.test.ts,
+      # which runs in the `npm run test` step below.
+
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test   # includes the middleware security-header regression tests (Blocker 6)
+
+      - name: Production build + client-bundle secret audit (BLOCKING — Phase 10 DoD)
+        # Builds with unique canary values in every server-only secret, then fails if any canary
+        # (or a secret-shaped string, or a server-only env var NAME) appears in anything a visitor
+        # can receive. The canaries are throwaway literals, not real credentials.
+        run: |
+          npx next build
+          node scripts/audit-bundle-secrets.mjs
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          NEXT_PUBLIC_SUPABASE_URL: https://canary.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: PUBLIC_ANON_CANARY_0001
+          NEXT_PUBLIC_APP_URL: https://dalolx.example
+          SUPABASE_SERVICE_ROLE_KEY: CANARY_SVC_ROLE_a1b2c3d4e5f6
+          B2_APPLICATION_KEY: CANARY_R2_SECRET_f6e5d4c3b2a1
+          B2_KEY_ID: CANARY_R2_KEYID_99887766
+          RESEND_API_KEY: CANARY_RESEND_re_5544332211
+          TURNSTILE_SECRET_KEY: CANARY_TURNSTILE_SECRET_7788
+          CRON_SECRET: CANARY_CRON_SECRET_1122
+
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - name: Start local Supabase and apply migrations (dry-run)
+        run: |
+          supabase start
+          # pgTAP MUST exist BEFORE the migrations. Migration 0038 changes the default privileges for functions created
+          # afterwards by `postgres`, so a pgTAP installed later (what `supabase test db` does on its own) has its
+          # functions (is, ok, throws_ok, ...) revoked from PUBLIC, and every test that does `set role authenticated`
+          # fails with "permission denied for function". Verified in Phase 11: installing it after the migrations
+          # fails most of the suite; installing it first passes all of it.
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -c "create extension if not exists pgtap with schema extensions"
+          supabase db push --local
+      - name: Run pgTAP database/RLS/invariant tests
+        # Blocker 3 fix: supabase/tests/ now contains only real pgTAP files
+        # (plan/ok/throws_like/finish) — the prior manual verification script
+        # that this command could never actually execute correctly has been
+        # moved to scripts/local-postgres-only/ (see that directory's README).
+        run: supabase test db
+      # Playwright e2e intentionally excluded from PR CI (needs a fuller
+      # environment) — runs post-deploy as a smoke check, see deploy.yml.

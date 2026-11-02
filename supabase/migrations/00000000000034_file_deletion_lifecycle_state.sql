@@ -1,0 +1,17 @@
+-- Phase 5 (Files): the deletion lifecycle described in
+-- docs/architecture/07_FILE_STORAGE_SPEC.md §6 and required by Invariant 17
+-- (00_SYSTEM_INVARIANTS.md) is `active -> scheduled_for_deletion -> deleted`,
+-- a three-state transition distinct from `pending`. The `file_lifecycle_state`
+-- enum (migration 0008) only ever had `pending`/`active`/`deleted` — there
+-- was no way to represent "marked for deletion, R2 lifecycle rule hasn't
+-- caught up yet" at all, which also meant `DELETE /api/files/:id`
+-- (03_API_CONTRACTS.md §8) could never have been built correctly against
+-- this schema.
+--
+-- Deliberately its own migration, with no other statement in this file:
+-- `ALTER TYPE ... ADD VALUE` cannot be used in the same transaction that
+-- references the new value (pre-PG12 this couldn't run in a transaction
+-- block at all; PG12+ allows the ADD but still forbids using the value
+-- before it's committed). Migration 0035 is where the new value actually
+-- gets used (permission + reconciliation function).
+alter type file_lifecycle_state add value if not exists 'scheduled_for_deletion' before 'deleted';

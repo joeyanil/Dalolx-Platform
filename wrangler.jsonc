@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // "name" becomes part of the *.workers.dev URL until a custom domain is attached —
+  // Master Spec §21: never hard-code a production domain anywhere in application logic.
+  "name": "dalolx",
+  "main": "worker.ts",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Secrets (SUPABASE_SERVICE_ROLE_KEY, R2 credentials, RESEND_API_KEY) are NOT listed
+  // here — they are set via `wrangler secret put <NAME>` against the production
+  // environment only (Invariant 19). This file holds structure/bindings, never values.
+  "triggers": {
+    // Single dispatcher trigger per 01_SYSTEM_ARCHITECTURE.md §7 [RECOMMENDATION] —
+    // verify the current Workers Free Cron Trigger cap before adding a second one.
+    "crons": ["*/15 * * * *"]
+  }
+}

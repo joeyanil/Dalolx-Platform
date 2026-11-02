@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-text-primary dark:bg-background-dark dark:text-text-primary-dark;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    @apply bg-accent/20;
+  }
+  /* Every interactive element gets a visible focus ring — the individual
+     components already set focus-visible:ring-accent; this is the fallback
+     for anything that slips through (16_DESIGN_SYSTEM.md §6). */
+  :focus-visible {
+    outline: 2px solid theme("colors.accent.DEFAULT");
+    outline-offset: 2px;
+  }
+}
+
+/* ---- Phase 9 public-site helpers (Typewriter caret) ---- */
+@layer components {
+  .dalolx-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 3px;
+    vertical-align: -0.12em;
+    background: currentColor;
+    animation: dalolx-caret-blink 1s steps(2, start) infinite;
+  }
+  @keyframes dalolx-caret-blink {
+    to { visibility: hidden; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dalolx-caret { animation: none; }
+  }
+}
+
+/* ---- Public-site theme: ALWAYS DARK (founder decision, Phase 12) ----
+   The Dalolx brand's native surface is obsidian, so the public site has no light mode, no toggle and does not follow the device.
+   Scoped to .public-site so the dashboards' token set (tailwind.config.ts, which keeps its light/dark themes) is separate. RGB triplets
+   so Tailwind's /opacity works. Values are the brand palette (src/lib/brand.ts); contrast is verified by tests/unit/brand/contrast.test.ts. */
+.public-site {
+  --pub-bg: 11 14 23;
+  --pub-surface: 18 23 38;
+  --pub-text: 244 247 252;
+  --pub-text-2: 170 180 204;
+  --pub-text-3: 135 147 174;
+  --pub-border: 31 39 64;
+  --pub-border-strong: 54 66 95;
+  --pub-accent: 92 227 252;
+  --pub-accent-text: 92 227 252;
+  --pub-action: 92 227 252;
+  --pub-action-hover: 127 235 253;
+  --pub-on-action: 11 14 23;
+  --pub-error: 255 122 107;
+  --pub-success: 76 208 138;
+  color-scheme: dark;
+}
+
+/* ---- Phase 12: logo colour variables (src/components/brand/Logo.tsx) ----
+   The kit's rule: full-colour gradient mark on dark surfaces, solid black on pale ones. Variables hold RGB triplets.
+   Dashboards switch with the `.dark` class; the public site is always dark. */
+:root {
+  --logo-stop-1: 8 10 15; --logo-stop-2: 8 10 15; --logo-stop-3: 8 10 15; --logo-stop-4: 8 10 15; --logo-stop-5: 8 10 15;
+  --logo-letter: 8 10 15;
+}
+.dark, .public-site {
+  --logo-stop-1: 92 227 252; --logo-stop-2: 92 227 252; --logo-stop-3: 90 123 255; --logo-stop-4: 123 77 255; --logo-stop-5: 238 72 187;
+  --logo-letter: 244 247 252;
+}
+
+/* Logo theme colours as CLASSES (not inline styles — the CSP forbids those). Variables are defined above. */
+.logo-stop-1 { stop-color: rgb(var(--logo-stop-1)); } .logo-stop-2 { stop-color: rgb(var(--logo-stop-2)); }
+.logo-stop-3 { stop-color: rgb(var(--logo-stop-3)); } .logo-stop-4 { stop-color: rgb(var(--logo-stop-4)); }
+.logo-stop-5 { stop-color: rgb(var(--logo-stop-5)); }
+.logo-letter { fill: rgb(var(--logo-letter)); }
+
+/* Phase 12: `text-text-tertiary` is used in ~120 places without a dark: variant. No single grey reaches 4.5:1 on both a near-white
+   and a near-black surface, so dark mode re-maps it here, once, to the AA-passing dark value (tailwind token text.tertiary-dark). */
+.dark .text-text-tertiary { color: #8793AE; }
+
+/* Phase 12: logo intro fail-safe. The server renders the final logo hidden; JS reveals it as the intro starts. If JS never runs the
+   animation below reveals it anyway after 1.6s, so the logo cannot stay invisible. Reduced-motion users see it immediately. */
+.logo-intro-pending { opacity: 0; animation: logo-failsafe 0.01s linear 1.6s forwards; }
+@keyframes logo-failsafe { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .logo-intro-pending { opacity: 1; animation: none; } }
+
+/* ---- Public-site polish: the parts the browser draws by default, themed to the brand ---- */
+.public-site { scrollbar-color: rgb(var(--pub-border-strong)) rgb(var(--pub-bg)); caret-color: rgb(var(--pub-accent)); }
+.public-site ::selection { background: rgb(var(--pub-accent) / 0.28); color: rgb(var(--pub-text)); }
+.public-site :where(h1, h2, h3) { text-wrap: balance; }
+.public-site :where(p, li) { text-wrap: pretty; }
+.public-site :where(table, time, [data-numeric]) { font-variant-numeric: tabular-nums; }
+.public-site :where(a, button):focus-visible { outline-color: rgb(var(--pub-accent)); outline-offset: 3px; }
+.public-site :where(a:not([class*="underline"])) { text-underline-offset: 0.2em; }
+/* Pressable pills confirm the tap. `scale` is separate from `transform`, so it does not fight GSAP's magnetic pull. */
+.public-site :where(a, button)[class*="rounded-full"] { transition-property: color, background-color, border-color, scale; transition-duration: 160ms; transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+.public-site :where(a, button)[class*="rounded-full"]:active { scale: 0.97; }
+@media (prefers-reduced-motion: reduce) { .public-site :where(a, button)[class*="rounded-full"]:active { scale: 1; } }
