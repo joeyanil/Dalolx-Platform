@@ -71,6 +71,14 @@ jobs:
           TURNSTILE_SECRET_KEY: ${{ secrets.APP_TURNSTILE_SECRET_KEY }}
           CRON_SECRET: ${{ secrets.APP_CRON_SECRET }}
 
+      # ORDER: the Worker is deployed first, then its runtime secrets are set. `wrangler secret put` cannot attach a secret
+      # to a Worker that does not exist yet, so provisioning first made the very first deploy impossible. Secrets persist
+      # across later deploys, so this ordering only matters once; each `secret put` rolls out a new version of the Worker.
+      - name: Deploy to Cloudflare Workers
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
       - name: Provision application runtime secrets on the Worker
         # `wrangler secret put` reads the value from stdin and stores it as a
         # Worker secret binding — this is the correct Cloudflare-native
@@ -96,11 +104,6 @@ jobs:
           if [ -n "${{ secrets.APP_TURNSTILE_SECRET_KEY }}" ]; then
             echo "${{ secrets.APP_TURNSTILE_SECRET_KEY }}"       | npx wrangler secret put TURNSTILE_SECRET_KEY
           fi
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-
-      - name: Deploy to Cloudflare Workers
-        run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
