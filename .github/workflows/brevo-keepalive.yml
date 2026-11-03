@@ -1,0 +1,33 @@
+name: Brevo API key keep-alive
+
+# Brevo deactivates an API key that has not made a SUCCESSFUL API call in 90 days (even with no expiry set). The app's own
+# sends count as calls, but a quiet month would not. This makes one harmless read-only call on the 1st and 15th of every month
+# (never more than ~15 days apart), so the key cannot go idle. If the call fails (key already deactivated, revoked, or Brevo
+# unreachable) the run FAILS and GitHub emails the repo owner, so a dead key is noticed early instead of silently breaking emails.
+on:
+  schedule:
+    - cron: "17 6 1,15 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    steps:
+      - name: Call Brevo (GET /v3/account)
+        env:
+          BREVO_API_KEY: ${{ secrets.APP_BREVO_API_KEY }}
+        run: |
+          test -n "$BREVO_API_KEY" || { echo "::error::APP_BREVO_API_KEY is not set"; exit 1; }
+          code=$(curl -s -o /tmp/brevo.json -w "%{http_code}" --max-time 30 \
+            -H "api-key: $BREVO_API_KEY" -H "accept: application/json" https://api.brevo.com/v3/account)
+          echo "Brevo responded HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::error::Brevo keep-alive failed (HTTP $code). The API key may be deactivated or revoked: generate a new key in Brevo (WITHOUT the 'MCP server' option) and update the APP_BREVO_API_KEY environment secret."
+            exit 1
+          fi
+          echo "Key is active."
