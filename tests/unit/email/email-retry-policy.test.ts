@@ -7,7 +7,7 @@ describe("classifyEmailError", () => {
     [{ statusCode: 401 }, "config"], [{ statusCode: 403 }, "config"],
     [{ message: "The domain example.com is not verified" }, "config"],
     [{ name: "missing_api_key" }, "config"], [{ name: "invalid_api_key" }, "config"],
-    [{ message: "Resend client misconfigured — missing RESEND_API_KEY" }, "config"],
+    [{ message: "Email provider misconfigured — missing BREVO_API_KEY" }, "config"],
     [{ message: "NOTIFICATION_EMAIL_FROM not configured" }, "config"],
     [{ statusCode: 422 }, "permanent"], [{ statusCode: 400 }, "permanent"], [{ name: "validation_error" }, "permanent"], [{ name: "invalid_to_address" }, "permanent"],
     [{ message: "fetch failed" }, "transient"], [{}, "transient"],

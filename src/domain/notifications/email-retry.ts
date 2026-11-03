@@ -28,7 +28,7 @@ export interface EmailErrorLike {
 export function classifyEmailError(err: EmailErrorLike): EmailErrorClass {
   const status = err.statusCode ?? undefined;
   const text = `${err.name ?? ""} ${err.message ?? ""}`.toLowerCase();
-  if (status === 401 || status === 403 || /missing_api_key|invalid_api_key|restricted_api_key|domain.*not.*verified|missing resend_api_key|notification_email_from not configured/.test(text)) {
+  if (status === 401 || status === 403 || /missing_api_key|invalid_api_key|restricted_api_key|key not found|sender.*(invalid|not.*(valid|verified))|(domain|sender).*not.*verified|missing brevo_api_key|notification_email_from not configured/.test(text)) {
     return "config";
   }
   if (status === 408 || status === 429 || (status !== undefined && status >= 500)) return "transient";

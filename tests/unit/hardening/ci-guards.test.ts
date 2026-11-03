@@ -41,7 +41,7 @@ describe("CI/deploy workflow guards point at things that exist", () => {
     const d = read(".github/workflows/deploy.yml");
     for (const name of [
       "SUPABASE_SERVICE_ROLE_KEY", "B2_ENDPOINT", "B2_KEY_ID", "B2_APPLICATION_KEY",
-      "B2_BUCKET_NAME", "RESEND_API_KEY", "CRON_SECRET", "NOTIFICATION_EMAIL_FROM",
+      "B2_BUCKET_NAME", "BREVO_API_KEY", "CRON_SECRET", "NOTIFICATION_EMAIL_FROM",
     ]) {
       expect(d, `deploy.yml never provisions ${name}`).toMatch(new RegExp(`wrangler secret put ${name}`));
     }
@@ -51,7 +51,7 @@ describe("CI/deploy workflow guards point at things that exist", () => {
     const d = read(".github/workflows/deploy.yml");
     const build = d.slice(d.indexOf("- name: Build (NEXT_PUBLIC"), d.indexOf("- name: Audit the built client output"));
     expect(build).toContain("npm run cf:build");
-    for (const secret of ["SERVICE_ROLE", "R2_SECRET", "RESEND", "CRON_SECRET", "TURNSTILE_SECRET"]) {
+    for (const secret of ["SERVICE_ROLE", "R2_SECRET", "BREVO", "CRON_SECRET", "TURNSTILE_SECRET"]) {
       expect(build).not.toContain(secret);
     }
   });
@@ -232,7 +232,7 @@ describe("legal acceptance wiring (Master Spec §15.2)", () => {
 });
 
 describe("Phase 12: email goes only through the delivery queue", () => {
-  // Phase 11 found the Resend SDK RETURNS {data,error} instead of throwing, and the old sender ignored it, so every failed email
+  // Phase 11 found the email provider reports failures in its RESPONSE instead of throwing, and the old sender ignored it, so every failed email
   // vanished. The fix is the queue (records, classifies, retries, alerts). A direct call anywhere else bypasses all of that.
   const files: string[] = [];
   const walk = (dir: string) => {
@@ -243,13 +243,12 @@ describe("Phase 12: email goes only through the delivery queue", () => {
   };
   walk("src");
 
-  it("only sender.ts talks to the Resend SDK (`emails.send`, `createResendClient`)", () => {
+  it("only sender.ts and the adapter talk to the email provider (`api.brevo.com`, `getEmailApiKey`)", () => {
     for (const f of files) {
       const src = read(f);
-      if (f === "src/server/notifications/email/sender.ts" || f === "src/server/notifications/email/resend-adapter.ts") continue;
-      expect(src, f).not.toMatch(/\.emails\.send\(/);
-      expect(src, f).not.toContain("createResendClient");
-      expect(src, f).not.toMatch(/from\s+["']resend["']/);
+      if (f === "src/server/notifications/email/sender.ts" || f === "src/server/notifications/email/brevo-adapter.ts") continue;
+      expect(src, f).not.toContain("api.brevo.com");
+      expect(src, f).not.toContain("getEmailApiKey");
     }
   });
 
@@ -260,10 +259,10 @@ describe("Phase 12: email goes only through the delivery queue", () => {
     }
   });
 
-  it("the sender converts the SDK's returned { error } into a thrown EmailSendError (never ignores it)", () => {
+  it("the sender converts a non-OK provider response into a thrown EmailSendError (never ignores it)", () => {
     const s = read("src/server/notifications/email/sender.ts");
-    expect(s).toMatch(/const \{ data, error \} = await resend\.emails\.send/);
-    expect(s).toMatch(/if \(error\)[\s\S]*throw new EmailSendError/);
+    expect(s).toMatch(/await fetch\(BREVO_SEND_URL/);
+    expect(s).toMatch(/if \(!res\.ok\)[\s\S]*throw new EmailSendError/);
   });
 });
 

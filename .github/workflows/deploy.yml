@@ -67,7 +67,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.APP_SUPABASE_SERVICE_ROLE_KEY }}
           B2_APPLICATION_KEY: ${{ secrets.APP_B2_APPLICATION_KEY }}
           B2_KEY_ID: ${{ secrets.APP_B2_KEY_ID }}
-          RESEND_API_KEY: ${{ secrets.APP_RESEND_API_KEY }}
+          BREVO_API_KEY: ${{ secrets.APP_BREVO_API_KEY }}
           TURNSTILE_SECRET_KEY: ${{ secrets.APP_TURNSTILE_SECRET_KEY }}
           CRON_SECRET: ${{ secrets.APP_CRON_SECRET }}
 
@@ -94,10 +94,10 @@ jobs:
           echo "${{ secrets.APP_B2_KEY_ID }}"              | npx wrangler secret put B2_KEY_ID
           echo "${{ secrets.APP_B2_APPLICATION_KEY }}"          | npx wrangler secret put B2_APPLICATION_KEY
           echo "${{ secrets.APP_B2_BUCKET_NAME }}"                | npx wrangler secret put B2_BUCKET_NAME
-          echo "${{ secrets.APP_RESEND_API_KEY }}"                | npx wrangler secret put RESEND_API_KEY
+          echo "${{ secrets.APP_BREVO_API_KEY }}"                 | npx wrangler secret put BREVO_API_KEY
           # Phase 10: these two were read by the app but never provisioned. Without CRON_SECRET the
           # cron route is permanently locked (fail-closed → every call 401); without
-          # NOTIFICATION_EMAIL_FROM the Resend adapter throws on every send.
+          # NOTIFICATION_EMAIL_FROM the email adapter throws on every send.
           echo "${{ secrets.APP_CRON_SECRET }}"                  | npx wrangler secret put CRON_SECRET
           echo "${{ secrets.APP_NOTIFICATION_EMAIL_FROM }}"      | npx wrangler secret put NOTIFICATION_EMAIL_FROM
           # Turnstile is optional until launch (the server skips verification while unset).
@@ -112,7 +112,7 @@ jobs:
         # does not return values through this endpoint at all, so there is no
         # value to accidentally print here even by mistake.
         run: |
-          REQUIRED="NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY B2_ENDPOINT B2_KEY_ID B2_APPLICATION_KEY B2_BUCKET_NAME RESEND_API_KEY CRON_SECRET NOTIFICATION_EMAIL_FROM"
+          REQUIRED="NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY B2_ENDPOINT B2_KEY_ID B2_APPLICATION_KEY B2_BUCKET_NAME BREVO_API_KEY CRON_SECRET NOTIFICATION_EMAIL_FROM"
           PRESENT=$(npx wrangler secret list | grep -o '"name": *"[^"]*"' | sed 's/.*"name": *"\(.*\)"/\1/')
           MISSING=""
           for key in $REQUIRED; do

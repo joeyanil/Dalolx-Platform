@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 // The one real I/O boundary this whole file needs to cross without a real
-// network call — Resend requires RESEND_API_KEY, which isn't set in test
-// env by design (see resend-adapter.ts's "fail loudly on missing config").
+// network call — the email provider requires BREVO_API_KEY, which isn't set in test
+// env by design (see brevo-adapter.ts's "fail loudly on missing config").
 // Everything else under test (domain-events.ts, events.ts) runs unmocked,
 // real production code, against the fake Supabase client below.
 vi.mock("@/server/notifications/email/delivery", () => ({

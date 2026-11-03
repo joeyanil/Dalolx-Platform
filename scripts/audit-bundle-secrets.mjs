@@ -18,7 +18,7 @@
  *      none of those exact values may appear anywhere client-shipped. Exact-match is the
  *      strongest test: it cannot be fooled by an unfamiliar key format.
  *   2. PATTERN — secret-shaped strings regardless of env: a JWT whose payload role is
- *      service_role, sb_secret_ keys, Resend re_ keys, AWS-style AKIA ids, PEM private keys.
+ *      service_role, sb_secret_ keys, Brevo xkeysib- keys, AWS-style AKIA ids, PEM private keys.
  *   3. NAME — server-only env var *names* must not be referenced in client code
  *      (a bundler inlining `process.env.X` would show the name next to the value).
  *
@@ -36,7 +36,7 @@ const SECRET_ENV_NAMES = [
   "SUPABASE_SERVICE_ROLE_KEY",
   "B2_APPLICATION_KEY",
   "B2_KEY_ID",
-  "RESEND_API_KEY",
+  "BREVO_API_KEY",
   "TURNSTILE_SECRET_KEY",
   "CRON_SECRET",
 ];
@@ -91,7 +91,7 @@ function jwtRole(token) {
 }
 const PATTERNS = [
   { kind: "pattern:sb_secret", re: /sb_secret_[A-Za-z0-9_-]{16,}/g },
-  { kind: "pattern:resend", re: /\bre_[A-Za-z0-9]{20,}\b/g },
+  { kind: "pattern:brevo", re: /\bxkeysib-[A-Za-z0-9]{32,}(?:-[A-Za-z0-9]{8,})?\b/g },
   { kind: "pattern:aws-key-id", re: /\bAKIA[0-9A-Z]{16}\b/g },
   { kind: "pattern:pem-private-key", re: /-----BEGIN (?:RSA |EC |OPENSSH |)PRIVATE KEY-----/g },
 ];
