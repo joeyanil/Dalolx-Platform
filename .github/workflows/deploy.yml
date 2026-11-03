@@ -43,6 +43,9 @@ jobs:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
           SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
       - name: Sync Supabase auth emails and redirect URLs
+        # TEMPORARY: non-blocking until the first successful sync is confirmed, so an auth-config problem cannot stop code
+        # from deploying. Remove this line once the step is green.
+        continue-on-error: true
         run: node scripts/sync-auth-config.mjs
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
