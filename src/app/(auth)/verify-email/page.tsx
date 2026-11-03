@@ -34,6 +34,9 @@ export default function VerifyEmailPage() {
           <p className="mt-2 text-body-sm text-text-secondary dark:text-text-secondary-dark">
             We sent a confirmation link. Click it to activate your account, then come back here.
           </p>
+          <p className="mt-4 rounded-md border border-border-subtle bg-background px-3 py-2 text-body-sm text-text-secondary dark:border-border-subtle-dark dark:bg-background-dark dark:text-text-secondary-dark">
+            Can&apos;t find it? Check your <strong>spam or junk</strong> folder, and mark the email as &ldquo;Not spam&rdquo; so future messages reach your inbox.
+          </p>
         </>
       )}
     </Card>

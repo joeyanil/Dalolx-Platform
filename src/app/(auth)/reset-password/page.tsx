@@ -36,6 +36,9 @@ function RequestStep() {
         <p className="mt-2 text-body-sm text-text-secondary dark:text-text-secondary-dark">
           If an account exists for {email}, a reset link is on its way.
         </p>
+        <p className="mt-4 text-body-sm text-text-secondary dark:text-text-secondary-dark">
+          Not in your inbox? Check your <strong>spam or junk</strong> folder.
+        </p>
       </Card>
     );
   }

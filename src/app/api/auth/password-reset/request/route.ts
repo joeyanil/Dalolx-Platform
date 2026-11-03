@@ -63,7 +63,10 @@ export async function POST(request: NextRequest) {
   // contract) — the try/catch below is defense-in-depth in case that ever
   // changes, not the primary mechanism.
   try {
-    await admin.auth.resetPasswordForEmail(parsed.data.email);
+    // redirectTo makes the emailed link land on the "set a new password" step (it must also be on Supabase's redirect allow-list,
+    // which scripts/sync-auth-config.mjs keeps in sync on every deploy).
+    const base = process.env.NEXT_PUBLIC_APP_URL;
+    await admin.auth.resetPasswordForEmail(parsed.data.email, base ? { redirectTo: `${base}/reset-password?step=confirm` } : undefined);
   } catch (err) {
     console.error("password reset request errored (not surfaced to caller)", err);
   }

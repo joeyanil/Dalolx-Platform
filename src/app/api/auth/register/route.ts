@@ -69,7 +69,11 @@ export async function POST(request: NextRequest) {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName } },
+    options: {
+      data: { full_name: fullName },
+      // Without this the confirmation link drops people on the site root instead of the "Email verified" screen.
+      ...(process.env.NEXT_PUBLIC_APP_URL ? { emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/verify-email` } : {}),
+    },
   });
 
   if (error) {
