@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { LayoutDashboard, FolderKanban, MessageSquare, Folder, CreditCard, Bell, Settings, LifeBuoy } from "lucide-react";
+import { LayoutDashboard, FolderKanban, MessageSquare, Folder, CreditCard, Bell, Settings, LifeBuoy } from "@/components/dashboard/nav-icons";
 import { getUserContext } from "@/server/auth/user-context";
 import { LegalGate } from "@/server/legal/LegalGate";
 import { LogoutButton } from "@/components/dashboard/LogoutButton";

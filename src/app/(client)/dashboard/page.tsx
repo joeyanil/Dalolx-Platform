@@ -47,7 +47,8 @@ export default async function ClientDashboardHome() {
       .select("id, title, project_id, status, projects(title)")
       .eq("status", "delivered")
       .eq("client_response", "pending"),
-    supabase.from("payments").select("id, project_id, status, projects(title)").eq("status", "rejected"),
+    // payments belong to an ORGANIZATION (there is no payments.project_id column); asking for one made this whole page fail.
+    supabase.from("payments").select("id, method, amount, currency, rejected_reason").eq("status", "rejected"),
     supabase.from("notifications").select("id, title, body, link, read_at, created_at").order("created_at", { ascending: false }).limit(5),
   ]);
 
@@ -89,8 +90,8 @@ export default async function ClientDashboardHome() {
     ...(payments ?? []).map((p) => ({
       key: `payment-${p.id}`,
       icon: CreditCard,
-      title: "A payment needs your attention",
-      description: (p.projects as unknown as { title: string } | null)?.title ?? "Project",
+      title: "A payment was rejected",
+      description: `${p.currency} ${p.amount} via ${p.method}${p.rejected_reason ? `: ${p.rejected_reason}` : ". Open Payments to resubmit."}`,
       href: `/dashboard/payments`,
     })),
   ];

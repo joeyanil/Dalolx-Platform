@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { LayoutGrid, ShieldAlert, ScrollText, Settings, KeyRound, DollarSign, FileEdit, Users2 } from "lucide-react";
+import { LayoutGrid, ShieldAlert, ScrollText, Settings, KeyRound, DollarSign, FileEdit, Users2 } from "@/components/dashboard/nav-icons";
 import { getUserContext } from "@/server/auth/user-context";
 import { LegalGate } from "@/server/legal/LegalGate";
 import { LogoutButton } from "@/components/dashboard/LogoutButton";

@@ -76,7 +76,7 @@ describe("client /dashboard (home)", () => {
       quotes: { data: [{ id: "q1", project_id: "p1", status: "sent", projects: { title: "Brand site" } }] },
       contract_versions: { data: [{ id: "cv1", state: "sent", contracts: { project_id: "p1", projects: { title: "Brand site" } } }] },
       milestones: { data: [{ id: "m1", title: "Design", project_id: "p1", status: "delivered", projects: { title: "Brand site" } }] },
-      payments: { data: [{ id: "pay1", project_id: "p1", status: "rejected", projects: { title: "Brand site" } }] },
+      payments: { data: [{ id: "pay1", method: "cbe", amount: "500", currency: "ETB", rejected_reason: "Receipt unreadable" }] },
     });
     const { default: Page } = await import("@/app/(client)/dashboard/page");
     await renderPage(Page);
@@ -84,7 +84,7 @@ describe("client /dashboard (home)", () => {
     expect(screen.getByRole("link", { name: /quote is ready/i })).toHaveAttribute("href", "/dashboard/projects/p1");
     expect(screen.getByRole("link", { name: /contract is waiting/i })).toHaveAttribute("href", "/dashboard/projects/p1");
     expect(screen.getByRole("link", { name: /Milestone delivered: Design/ })).toHaveAttribute("href", "/dashboard/projects/p1/milestones");
-    expect(screen.getByRole("link", { name: /payment needs your attention/i })).toHaveAttribute("href", "/dashboard/payments");
+    expect(screen.getByRole("link", { name: /payment was rejected/i })).toHaveAttribute("href", "/dashboard/payments");
   });
   it("sums unread messages across conversations", async () => {
     use({ projects: { data: [project] } });

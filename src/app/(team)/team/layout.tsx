@@ -3,7 +3,7 @@ import Link from "next/link";
 import {
   LayoutDashboard, MessageSquare, Wallet, Users, UserSquare2, CheckSquare,
   FileText, ClipboardList, BarChart3, Images, Settings, FolderKanban, Bell, ShieldAlert, LifeBuoy,
-} from "lucide-react";
+} from "@/components/dashboard/nav-icons";
 import { getUserContext } from "@/server/auth/user-context";
 import { LegalGate } from "@/server/legal/LegalGate";
 import { LogoutButton } from "@/components/dashboard/LogoutButton";
