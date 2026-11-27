@@ -8,7 +8,7 @@ import { sendMessageSchema, listMessagesQuerySchema } from "@/validation/messagi
 import type { MessageRecord } from "@/hooks/useConversation";
 import { z } from "zod";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 // POST: send. Thin route — all the real logic (membership check, Invariant 15
 // idempotent-retry, attachment ownership) lives in fn_send_message (migration
@@ -68,7 +68,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       { test: /needs a body or at least one attachment/i, status: 400, message: "a message needs a body or at least one attachment" },
       { test: /not an active message_attachment/i, status: 400, message: "one or more attachments are invalid" },
       { test: /one of you has blocked the other/i, status: 403, message: "unable to send this message" },
-      { test: /rate limit exceeded/i, status: 429, message: "you're sending messages too quickly — please slow down" },
+      { test: /rate limit exceeded/i, status: 429, message: "You're sending messages quickly. Please slow down a little." },
       { test: /exceeds the maximum length/i, status: 400, message: "message is too long" },
       { test: /has been archived and no longer accepts/i, status: 400, message: "this conversation has been archived" },
       { test: /parent message.*does not exist/i, status: 400, message: "the message you're replying to no longer exists" },

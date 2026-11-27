@@ -20,7 +20,7 @@ import crypto from "node:crypto";
 // produced for them to review at all. document_hash is now computed from
 // the actual generated PDF bytes, so Invariant 10's stale-view check
 // compares against something real.
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id: projectId } = await params;

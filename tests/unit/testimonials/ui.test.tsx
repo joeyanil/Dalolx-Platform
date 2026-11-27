@@ -38,7 +38,7 @@ describe("ClientTestimonialPanel (server component)", () => {
   it("after submitting, the form is never shown twice — a thank-you with the date instead", () => {
     const html = renderToString(<ClientTestimonialPanel projectId={P} projectStatus="completed" testimonial={row()} defaultName="Sam" />);
     expect(html).not.toContain("<form");
-    expect(html).toContain("Thank you — submitted on 1 Oct 2026");
+    expect(html).toContain("Thank you. Submitted on 1 Oct 2026");
   });
   it("a closed project that already has feedback also shows the thank-you, not the form", () => {
     const html = renderToString(<ClientTestimonialPanel projectId={P} projectStatus="closed" testimonial={row()} defaultName="Sam" />);

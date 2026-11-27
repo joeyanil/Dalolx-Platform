@@ -22,7 +22,7 @@ export function MilestoneDeliverForm({ milestoneId }: { milestoneId: string }) {
       const fileIds: string[] = [];
       for (const file of toUpload) {
         const result = await upload(file, "milestone_deliverable");
-        if (!result) throw new Error("one of your files failed to upload — try again");
+        if (!result) throw new Error("One of your files didn't upload. Please try again.");
         fileIds.push(result.fileId);
       }
 
@@ -42,8 +42,8 @@ export function MilestoneDeliverForm({ milestoneId }: { milestoneId: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-md border border-border-subtle p-4 dark:border-border-subtle-dark">
-      <p className="text-body-sm font-medium text-text-primary dark:text-text-primary-dark">Deliver this milestone</p>
+    <div className="flex flex-col gap-3 rounded-md border border-dash-line p-4 ">
+      <p className="text-body-sm font-medium text-dash-text">Deliver this milestone</p>
       {files.map((file, i) => (
         <FileField
           key={i}
@@ -58,13 +58,13 @@ export function MilestoneDeliverForm({ milestoneId }: { milestoneId: string }) {
       <button
         type="button"
         onClick={() => setFiles((prev) => [...prev, null])}
-        className="inline-flex w-fit items-center gap-1 text-body-sm font-medium text-accent-text hover:underline dark:text-accent-text-dark"
+        className="inline-flex min-h-[44px] w-fit items-center gap-1.5 active:scale-95 transition-transform text-body-sm font-medium text-dash-accent hover:underline "
       >
         <Plus className="h-3.5 w-3.5" /> Add another file
       </button>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`notes-${milestoneId}`} className="text-label font-medium text-text-primary dark:text-text-primary-dark">
+        <label htmlFor={`notes-${milestoneId}`} className="text-label font-medium text-dash-text">
           Notes for the client (optional)
         </label>
         <textarea
@@ -72,11 +72,11 @@ export function MilestoneDeliverForm({ milestoneId }: { milestoneId: string }) {
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={3}
-          className="rounded-md border border-border-subtle bg-surface px-3 py-2 text-body-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark"
+          className="rounded-md border border-dash-line bg-dash-card px-3 py-2 text-body-sm text-dash-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent "
         />
       </div>
 
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
       <div className="flex justify-end">
         <Button size="sm" loading={submitting || uploading} onClick={submit}>Mark as delivered</Button>
       </div>

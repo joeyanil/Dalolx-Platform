@@ -9,7 +9,7 @@ import { readSuspendReason, suspendAccount } from "@/server/accounts/suspension"
 // 04_AUTH_SECURITY_SPEC.md §7: "session revocation... available to admins
 // (force logout on suspension)." Suspension = ban future logins AND kill
 // any currently-active session, not just one or the other.
-const paramsSchema = z.object({ userId: z.string().uuid() });
+const paramsSchema = z.object({ userId: z.guid() });
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ userId: string }> }) {
   const { userId } = await params;

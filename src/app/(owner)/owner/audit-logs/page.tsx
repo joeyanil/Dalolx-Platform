@@ -4,6 +4,7 @@ import { createServerSupabaseClient } from "@/server/supabase/server-client";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { EmptyState } from "@/components/foundations/EmptyState";
 import { ExportCsvLink } from "@/components/dashboard/ExportCsvLink";
+import { DataTable } from "@/components/dashboard/ui/DataTable";
 import { cn } from "@/lib/cn";
 import { writeAuditEvent } from "@/server/audit/log";
 
@@ -41,66 +42,58 @@ export default async function OwnerAuditLogsPage({ searchParams }: { searchParam
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Audit logs"
-        description="The last 200 recorded actions."
+        description="The last 200 recorded actions, with who did them and when. Search it, filter it, or export it."
         actions={<ExportCsvLink href={entityType ? `/api/audit-logs/export?entity_type=${encodeURIComponent(entityType)}` : "/api/audit-logs/export"} />}
       />
-      <p className="text-caption text-text-tertiary">Access to this page is logged.</p>
+      <p className="text-caption text-dash-text-3">Access to this page is logged.</p>
 
       {uniqueEntityTypes.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href="/owner/audit-logs"
-            className={cn(
-              "inline-flex h-8 items-center rounded-full border px-3 text-caption font-medium",
-              !entityType
-                ? "border-action bg-action text-background dark:border-action-dark dark:bg-action-dark dark:text-action-active"
-                : "border-border-subtle text-text-secondary hover:bg-background dark:border-border-subtle-dark dark:text-text-secondary-dark dark:hover:bg-surface-dark-raised"
-            )}
-          >
-            All
-          </Link>
-          {uniqueEntityTypes.map((t) => (
-            <Link
-              key={t}
-              href={`/owner/audit-logs?entity_type=${encodeURIComponent(t)}`}
-              className={cn(
-                "inline-flex h-8 items-center rounded-full border px-3 text-caption font-medium",
-                entityType === t
-                  ? "border-action bg-action text-background dark:border-action-dark dark:bg-action-dark dark:text-action-active"
-                  : "border-border-subtle text-text-secondary hover:bg-background dark:border-border-subtle-dark dark:text-text-secondary-dark dark:hover:bg-surface-dark-raised"
-              )}
-            >
-              {t}
-            </Link>
-          ))}
-        </div>
+        <nav aria-label="Filter by entity" className="flex flex-wrap gap-2">
+          {[null, ...uniqueEntityTypes].map((t) => {
+            const on = (entityType ?? null) === t;
+            return (
+              <Link
+                key={t ?? "__all"}
+                href={t ? `/owner/audit-logs?entity_type=${encodeURIComponent(t)}` : "/owner/audit-logs"}
+                aria-current={on ? "page" : undefined}
+                className={cn(
+                  "inline-flex min-h-[44px] cursor-pointer items-center rounded-full px-4 text-body-sm font-medium",
+                  on ? "clay-accent" : "clay clay-press text-dash-text-2 hover:text-dash-text",
+                )}
+              >
+                {t ?? "All"}
+              </Link>
+            );
+          })}
+        </nav>
       )}
 
       {!logs || logs.length === 0 ? (
-        <EmptyState icon={<ScrollText className="h-6 w-6" />} title="No audit events yet" description="Sensitive actions across the platform are recorded here." />
+        <EmptyState icon={<ScrollText className="h-6 w-6" />} title="No audit events yet" description="Nothing has been recorded yet. Sensitive actions across the platform are logged here the moment they happen." />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-body-sm">
-            <thead>
-              <tr className="border-b border-border-subtle text-left text-caption text-text-tertiary dark:border-border-subtle-dark">
-                <th className="py-2 pr-4 font-medium">When</th>
-                <th className="py-2 pr-4 font-medium">Action</th>
-                <th className="py-2 pr-4 font-medium">Entity</th>
-                <th className="py-2 font-medium">Actor</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border-subtle dark:divide-border-subtle-dark">
-              {logs.map((l) => (
-                <tr key={l.id}>
-                  <td className="py-2 pr-4 text-text-tertiary">{new Date(l.created_at).toLocaleString()}</td>
-                  <td className="py-2 pr-4 font-medium text-text-primary dark:text-text-primary-dark">{l.action}</td>
-                  <td className="py-2 pr-4 text-text-secondary dark:text-text-secondary-dark">{l.entity_type}{l.entity_id ? ` (${l.entity_id.slice(0, 8)}…)` : ""}</td>
-                  <td className="py-2 text-text-tertiary">{l.actor_id ? `${l.actor_id.slice(0, 8)}…` : "system"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption="Recorded actions, newest first"
+          searchLabel="Search the audit log"
+          pageSize={20}
+          columns={[
+            { key: "when", label: "When", sortable: true },
+            { key: "action", label: "Action", sortable: true },
+            { key: "entity", label: "Entity", sortable: true },
+            { key: "actor", label: "Actor", sortable: true, mono: true },
+          ]}
+          rows={logs.map((l) => ({
+            id: l.id,
+            cells: {
+              when: { text: new Date(l.created_at).toISOString().replace("T", " ").slice(0, 16) + " UTC", sort: Date.parse(l.created_at) },
+              action: { text: l.action },
+              entity: { text: l.entity_type ?? "", note: l.entity_id ? `${l.entity_id.slice(0, 8)}…` : undefined },
+              actor: { text: l.actor_id ? `${l.actor_id.slice(0, 8)}…` : "system" },
+            },
+          }))}
+          sortKey="when"
+          sortDir="desc"
+          emptyText="No events match."
+        />
       )}
     </div>
   );

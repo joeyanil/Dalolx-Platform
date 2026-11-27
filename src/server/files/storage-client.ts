@@ -10,7 +10,7 @@ export function createStorageClient() {
   const accessKeyId = process.env.B2_KEY_ID;
   const secretAccessKey = process.env.B2_APPLICATION_KEY;
   if (!endpoint || !accessKeyId || !secretAccessKey) {
-    throw new Error("Storage client misconfigured — missing B2 endpoint or credentials");
+    throw new Error("Storage client misconfigured, missing B2 endpoint or credentials");
   }
   // s3.<region>.backblazeb2.com -> <region>; B2 requires the real region in the SigV4 scope.
   const region = process.env.B2_REGION || new URL(endpoint).hostname.split(".")[1] || "us-west-004";

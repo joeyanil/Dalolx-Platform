@@ -6,7 +6,7 @@ import { writeAuditEvent } from "@/server/audit/log";
 import { toSafeApiError } from "@/lib/safe-api-error";
 import { updateOrganizationProfileSchema } from "@/validation/profile";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 /**
  * Edit a company profile: its org_admin, or a team member. The authorization lives in fn_update_organization_profile

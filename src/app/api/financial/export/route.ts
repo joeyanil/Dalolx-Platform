@@ -18,17 +18,17 @@ export async function GET() {
 
   const { data: refunds, error } = await supabase
     .from("refunds")
-    .select("id, amount, reason, created_at, payments(id, currency, project_id, projects(title))")
+    .select("id, amount, reason, created_at, payments(id, currency, payment_allocations(invoices(projects(title))))")
     .order("created_at", { ascending: false });
   if (error) return NextResponse.json({ error: "could not export financial report" }, { status: 500 });
 
   const rows = (refunds ?? []).map((r) => {
-    const payment = r.payments as unknown as { currency: string; project_id: string; projects: { title: string } | null } | null;
+    const payment = r.payments as unknown as { currency: string; payment_allocations: { invoices: { projects: { title: string } | null } | null }[] } | null;
     return {
       id: r.id,
       amount: r.amount,
       currency: payment?.currency ?? "",
-      project: payment?.projects?.title ?? "",
+      project: payment?.payment_allocations?.[0]?.invoices?.projects?.title ?? "",
       reason: r.reason,
       created_at: r.created_at,
     };

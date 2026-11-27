@@ -25,6 +25,7 @@ describe("tasks stay internal", () => {
   });
   it("only team pages, the task routes and the notification helper touch the table", () => {
     const allowed = new Set([
+      "src/app/(team)/team/page.tsx",
       "src/app/(team)/team/tasks/page.tsx",
       "src/app/(team)/team/projects/[id]/page.tsx",
       "src/app/api/tasks/[id]/route.ts",

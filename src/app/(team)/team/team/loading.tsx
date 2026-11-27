@@ -1,12 +1,5 @@
-import { Skeleton } from "@/components/foundations/Skeleton";
+import { PageSkeleton } from "@/components/foundations/PageSkeleton";
 
 export default function TeamMembersLoading() {
-  return (
-    <div className="flex flex-col gap-8">
-      <Skeleton className="h-8 w-40" />
-      <div className="flex flex-col gap-3">
-        {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-14" />)}
-      </div>
-    </div>
-  );
+  return <PageSkeleton variant="list" figures={0} />;
 }

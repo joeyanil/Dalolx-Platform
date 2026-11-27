@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const parsed = submitSupportSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "please check your request: a subject (3–120 characters) and a message (10–2000)" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "please check your request: a subject (3-120 characters) and a message (10-2000)" }, { status: 400 });
 
   const admin = createAdminClient();
   const limit = await checkRateLimit(admin, {

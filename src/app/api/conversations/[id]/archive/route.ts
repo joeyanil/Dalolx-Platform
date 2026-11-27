@@ -4,7 +4,7 @@ import { createAdminClient } from "@/server/supabase/admin-client";
 import { toSafeApiError } from "@/lib/safe-api-error";
 import { z } from "zod";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 // "Only the assigned Project Team Member may archive a conversation" —
 // re-derived per-conversation inside fn_archive_conversation via

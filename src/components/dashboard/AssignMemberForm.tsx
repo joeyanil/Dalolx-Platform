@@ -38,20 +38,20 @@ export function AssignMemberForm({ projectId, candidates }: { projectId: string;
       <select
         value={userId}
         onChange={(e) => setUserId(e.target.value)}
-        className="h-9 rounded-md border border-border-subtle bg-surface px-2 text-body-sm text-text-primary dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark"
+        className="h-9 rounded-md border border-dash-line bg-dash-card px-2 text-body-sm text-dash-text"
       >
         {candidates.map((c) => <option key={c.userId} value={c.userId}>{c.name}</option>)}
       </select>
       <select
         value={roleOnProject}
         onChange={(e) => setRoleOnProject(e.target.value as typeof roleOnProject)}
-        className="h-9 rounded-md border border-border-subtle bg-surface px-2 text-body-sm text-text-primary dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark"
+        className="h-9 rounded-md border border-dash-line bg-dash-card px-2 text-body-sm text-dash-text"
       >
         <option value="contributor">Contributor</option>
         <option value="lead">Lead</option>
       </select>
       <Button size="sm" loading={loading} onClick={assign}>Assign</Button>
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
     </div>
   );
 }

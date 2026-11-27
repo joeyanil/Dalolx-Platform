@@ -5,7 +5,7 @@ import { writeAuditEvent } from "@/server/audit/log";
 import { notifyChangeRequestSubmitted } from "@/server/notifications/domain-events";
 import { z } from "zod";
 
-const schema = z.object({ projectId: z.string().uuid(), description: z.string().min(1).max(3000) });
+const schema = z.object({ projectId: z.guid(), description: z.string().min(1).max(3000) });
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);

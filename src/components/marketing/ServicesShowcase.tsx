@@ -18,16 +18,16 @@ function ServiceCard({ service }: { service: PublicService }) {
   return (
     <Link
       href={`/services/${service.slug}`}
-      className="group flex h-full w-full cursor-pointer flex-col justify-between rounded-2xl border border-white/10 bg-gradient-to-b from-[#181E31] to-[#121726] p-6 transition-colors hover:border-[#5CE3FC]/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CE3FC]"
+      className="group flex h-full w-full cursor-pointer flex-col justify-between rounded-2xl border border-white/10 bg-gradient-to-b from-[#2A2A30] to-[#202024] p-6 transition-colors hover:border-[#F26B45]/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F26B45]"
     >
       <div>
-        {service.categoryName && <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8793AE]">{service.categoryName}</p>}
-        <h3 className="mt-2 text-xl font-bold leading-tight text-[#F4F7FC]">{service.name}</h3>
-        {service.description && <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-[#AAB4CC]">{service.description}</p>}
+        {service.categoryName && <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9A9892]">{service.categoryName}</p>}
+        <h3 className="mt-2 text-xl font-bold leading-tight text-[#F6F4EF]">{service.name}</h3>
+        {service.description && <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-[#B9B7B0]">{service.description}</p>}
       </div>
       <div className="mt-4 flex items-center justify-between">
         <ServiceStatusPill status={service.status} />
-        <ArrowUpRight className="h-5 w-5 text-[#5CE3FC] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+        <ArrowUpRight className="h-5 w-5 text-[#F26B45] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
       </div>
     </Link>
   );
@@ -37,20 +37,20 @@ export function ServicesShowcase({ services }: { services: PublicService[] }) {
   if (services.length === 0) return null;
   const shown = services.slice(0, 8);
   return (
-    <section aria-labelledby="what-we-do" className="bg-[#0B0E17] py-20 text-[#F4F7FC] sm:py-28">
+    <section aria-labelledby="what-we-do" data-tone="paper" className="bg-pub-bg py-20 text-pub-text sm:py-28">
       <div className="mx-auto max-w-6xl px-6">
         <Reveal className="max-w-2xl">
-          <p data-reveal className="text-xs font-semibold uppercase tracking-[0.24em] text-[#5CE3FC]">{COPY.home.services.eyebrow}</p>
+          <p data-reveal className="text-xs font-semibold uppercase tracking-[0.24em] text-pub-accent-text">{COPY.home.services.eyebrow}</p>
           <SplitHeading as="h2" id="what-we-do" className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">
             {COPY.home.services.heading}
           </SplitHeading>
-          <p data-reveal className="mt-4 text-[#AAB4CC]">
+          <p data-reveal className="mt-4 text-pub-text-2">
             {COPY.home.services.blurb}
           </p>
         </Reveal>
         <ThreeDCarousel className="mt-12" label="Dalolx services" items={shown} renderCard={(s) => <ServiceCard service={s} />} />
         <div className="mt-8 flex justify-center">
-          <Link href="/services" className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#9BEEFE] hover:text-[#F4F7FC]">
+          <Link href="/services" className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-sm font-semibold text-pub-accent-text hover:text-pub-text">
             {COPY.home.services.browseAll} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>

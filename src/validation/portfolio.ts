@@ -19,7 +19,7 @@ export const portfolioTitle = z.string().trim().min(3).max(120);
 export const portfolioSummary = z.string().trim().max(300);
 export const portfolioDescription = z.string().trim().max(6000);
 export const mediaAltText = z.string().trim().min(1).max(160);
-const nullableUuid = z.string().uuid().nullable();
+const nullableUuid = z.guid().nullable();
 
 /** POST /api/portfolio-projects. `confirmedReal` is checked by the route (422), not here, so the message can be specific. */
 export const createPortfolioSchema = z.object({
@@ -47,7 +47,7 @@ export const updatePortfolioSchema = z
   .refine((v) => Object.keys(v).some((k) => k !== "confirmedReal" && v[k as keyof typeof v] !== undefined), { message: "nothing to update" });
 
 /** POST /api/portfolio-projects/:id/media */
-export const addMediaSchema = z.object({ fileId: z.string().uuid(), altText: mediaAltText });
+export const addMediaSchema = z.object({ fileId: z.guid(), altText: mediaAltText });
 
 /** PATCH /api/portfolio-projects/:id/media/:mediaId — either reorder or change the alt text, never both. */
 export const updateMediaSchema = z.union([
@@ -55,7 +55,7 @@ export const updateMediaSchema = z.union([
   z.object({ altText: mediaAltText }).strict(),
 ]);
 
-export const portfolioIdSchema = z.object({ id: z.string().uuid() });
-export const portfolioMediaIdsSchema = z.object({ id: z.string().uuid(), mediaId: z.string().uuid() });
+export const portfolioIdSchema = z.object({ id: z.guid() });
+export const portfolioMediaIdsSchema = z.object({ id: z.guid(), mediaId: z.guid() });
 
 export const MAX_PORTFOLIO_IMAGES = 8;

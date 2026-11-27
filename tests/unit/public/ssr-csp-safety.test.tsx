@@ -12,10 +12,11 @@ import { IntakeForm } from "@/components/marketing/IntakeForm";
 import { NavPillGroup } from "@/components/marketing/NavPillGroup";
 import { ProcessSection } from "@/components/marketing/ProcessSection";
 import { PublicHeader } from "@/components/marketing/PublicHeader";
+import { PublicBottomNav } from "@/components/marketing/PublicBottomNav";
+import { getPrimaryNav } from "@/components/marketing/nav";
 import { ServicesShowcase } from "@/components/marketing/ServicesShowcase";
 import { LogoLockup, LogoMark, LogoWordmark } from "@/components/brand/Logo";
 import SlideCommit from "@/components/marketing/source/SlideCommit";
-import { SilkAurora } from "@/components/marketing/source/SilkAurora";
 import { TeamStack } from "@/components/marketing/TeamStack";
 import { WorkGrid } from "@/components/marketing/WorkGrid";
 import type { PublicService } from "@/server/public/content";
@@ -34,7 +35,6 @@ const renders: Record<string, () => string> = {
   LogoLockup: () => renderToString(<LogoLockup />),
   LogoMark: () => renderToString(<LogoMark />),
   LogoWordmark: () => renderToString(<LogoWordmark />),
-  SilkAurora: () => renderToString(<SilkAurora className="absolute inset-0 !min-h-0" />),
   HeroSection: () => renderToString(<HeroSection serviceNames={["Web", "Mobile"]} />),
   SlideCommit: () => renderToString(<SlideCommit disabled />),
   IntakeForm: () => renderToString(<IntakeForm initialBrief="hello" />),
@@ -43,6 +43,8 @@ const renders: Record<string, () => string> = {
   TeamStack: () => renderToString(<TeamStack team={[{ id: "1", name: "Ada Lovelace", title: "Engineer", bio: "Bio" }]} />),
   NavPillGroup: () => renderToString(<NavPillGroup items={[{ href: "/services", label: "Services" }]} />),
   PublicHeader: () => renderToString(<PublicHeader />),
+  PublicHeaderWithWork: () => renderToString(<PublicHeader hasWork />),
+  PublicBottomNav: () => renderToString(<PublicBottomNav items={getPrimaryNav(true)} />),
   WorkGrid: () => renderToString(<WorkGrid projects={[{ id: "1", title: "Acme", slug: "acme", summary: "s", description: null, updatedAt: "", media: [] }]} />),
 };
 
@@ -53,9 +55,9 @@ describe("server-rendered marketing HTML is CSP-safe (no inline style attributes
 });
 
 describe("progressive enhancement: real content exists before JavaScript", () => {
-  it("the logo components server-render the real four-arm mark, with no inline styles (the CSP would strip them)", () => {
+  it("the logo components server-render the woven x mark, with no inline styles (the CSP would strip them)", () => {
     const html = renderToString(<LogoLockup />);
-    expect((html.match(/data-arm=/g) ?? []).length).toBe(4);
+    expect((html.match(/data-stroke=/g) ?? []).length).toBe(2);
   });
   it("Hero has one h1 containing the brand, plus the first typewriter phrase in full", () => {
     const html = renderToString(<HeroSection serviceNames={["Web Development", "Mobile Apps"]} />);
@@ -106,7 +108,8 @@ describe("Button (used on every page) keeps its hover transition under the CSP",
   it("renders no style attribute and carries the transition as classes", () => {
     const html = renderToString(<Button>Save</Button>);
     expect(html).not.toMatch(/\sstyle="/);
-    expect(html).toContain("transition-[background-color,border-color,color,transform]");
+    // The hover/press transition now lives in the `clay-press` class (globals.css), still a class and never a style attribute.
+    expect(html).toContain("clay-press");
   });
   it("the 160ms class still equals the DURATION.fast token", () => expect(DURATION.fast).toBe(160));
 });

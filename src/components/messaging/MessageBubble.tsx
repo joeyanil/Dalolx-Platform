@@ -160,15 +160,15 @@ export function MessageBubble({
   return (
     <div id={`message-${messageId}`} className={cn("flex flex-col", isOwn ? "items-end" : "items-start")}>
       {showSenderName && senderName && !isOwn && (
-        <span className="mb-1 px-1 text-caption text-text-tertiary">{senderName}</span>
+        <span className="mb-1 px-1 text-caption text-dash-text-3">{senderName}</span>
       )}
       <div className={cn("group flex items-end gap-1", isOwn ? "flex-row-reverse" : "flex-row")}>
         <div
           className={cn(
-            "max-w-[75%] rounded-lg border px-3.5 py-2 text-body-sm leading-relaxed",
+            "clay-rise max-w-[85%] rounded-2xl border px-3.5 py-2 text-body-sm leading-relaxed sm:max-w-[75%]",
             isOwn
-              ? "border-action/20 bg-action/10 text-text-primary dark:border-action-dark/30 dark:bg-action-dark/10 dark:text-text-primary-dark"
-              : "border-border-subtle bg-surface text-text-primary dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark",
+              ? "rounded-br-md border-dash-accent bg-dash-accent text-[rgb(var(--d-accent-ink))]"
+              : "rounded-bl-md border-dash-line bg-dash-card text-dash-text",
             pending && "opacity-60",
             isEditing && "w-[75%]"
           )}
@@ -177,14 +177,14 @@ export function MessageBubble({
             <button
               type="button"
               onClick={jumpToParent}
-              className="mb-1.5 flex w-full flex-col items-start rounded border-l-2 border-accent/60 bg-black/5 px-2 py-1 text-left dark:border-accent-dark/60 dark:bg-white/5"
+              className="mb-1.5 flex w-full flex-col items-start rounded border-l-2 border-dash-accent/60 bg-black/5 px-2 py-1 text-left dark:border-accent-dark/60 dark:bg-white/5"
             >
               {parentPreview.unavailable ? (
-                <span className="text-caption italic text-text-tertiary">Original message unavailable</span>
+                <span className="text-caption italic text-dash-text-3">Original message unavailable</span>
               ) : (
                 <>
-                  <span className="text-caption font-medium text-accent-text dark:text-accent-text-dark">{parentPreview.senderName}</span>
-                  <span className="w-full truncate text-caption text-text-tertiary">{parentPreview.snippet}</span>
+                  <span className="text-caption font-medium text-dash-accent">{parentPreview.senderName}</span>
+                  <span className="w-full truncate text-caption text-dash-text-3">{parentPreview.snippet}</span>
                 </>
               )}
             </button>
@@ -199,16 +199,16 @@ export function MessageBubble({
                 onKeyDown={handleEditKeyDown}
                 rows={1}
                 aria-label="Edit message"
-                className="w-full resize-none rounded-md border border-border-subtle bg-surface px-2 py-1.5 text-body-sm text-text-primary placeholder:text-text-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark"
+                className="w-full resize-none rounded-md border border-dash-line bg-dash-card px-2 py-1.5 text-body-sm text-dash-text placeholder:text-dash-text-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent "
               />
-              {editError && <span className="text-caption text-error">{editError}</span>}
+              {editError && <span className="text-caption text-dash-crit">{editError}</span>}
               <div className="flex items-center justify-end gap-2">
                 <Button type="button" variant="ghost" size="sm" onClick={cancelEdit} disabled={editSaving}>Cancel</Button>
                 <Button type="button" variant="primary" size="sm" loading={editSaving} disabled={!editValue.trim()} onClick={saveEdit}>Save</Button>
               </div>
             </div>
           ) : hidden ? (
-            <span className="italic text-text-tertiary">Message deleted</span>
+            <span className="italic text-dash-text-3">Message deleted</span>
           ) : (
             <span className="whitespace-pre-wrap break-words">{linkify(body)}</span>
           )}
@@ -228,7 +228,7 @@ export function MessageBubble({
                 type="button"
                 onClick={onReply}
                 aria-label="Reply"
-                className="flex h-6 w-6 items-center justify-center rounded-full text-text-tertiary hover:bg-background hover:text-text-primary dark:hover:bg-surface-dark-raised dark:hover:text-text-primary-dark"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-dash-text-3 transition-[transform,background-color] duration-150 hover:bg-dash-soft hover:text-dash-text active:scale-90"
               >
                 <CornerUpLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -247,12 +247,12 @@ export function MessageBubble({
       {!hidden && onToggleReaction && (
         <ReactionsBar reactions={reactions} currentUserId={currentUserId} onToggle={onToggleReaction} />
       )}
-      <span className="mt-1 flex items-center gap-1 px-1 text-caption text-text-tertiary">
+      <span className="mt-1 flex items-center gap-1 px-1 text-caption text-dash-text-3">
         {pending ? "Sending…" : time}
         {editedAt && !hidden && " · edited"}
         {seenLabel && (
           seenLabel === "Seen"
-            ? <CheckCheck className="h-3 w-3 text-accent-text dark:text-accent-text-dark" aria-label="Seen" />
+            ? <CheckCheck className="h-3 w-3 text-dash-accent" aria-label="Seen" />
             : <Check className="h-3 w-3" aria-label="Sent" />
         )}
       </span>

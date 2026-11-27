@@ -18,11 +18,11 @@ export function TypingIndicator({ names }: TypingIndicatorProps) {
         : `${names.length} people are typing…`;
 
   return (
-    <div className="flex items-center gap-1.5 px-4 pb-1 text-caption text-text-tertiary" aria-live="polite">
+    <div className="flex items-center gap-1.5 px-4 pb-1 text-caption text-dash-text-3" aria-live="polite">
       <span className="flex gap-0.5">
-        <span className={cn("h-1 w-1 rounded-full bg-text-tertiary", !reduced && "animate-bounce [animation-delay:-0.3s]")} />
-        <span className={cn("h-1 w-1 rounded-full bg-text-tertiary", !reduced && "animate-bounce [animation-delay:-0.15s]")} />
-        <span className={cn("h-1 w-1 rounded-full bg-text-tertiary", !reduced && "animate-bounce")} />
+        <span className={cn("h-1 w-1 rounded-full bg-dash-text-3", !reduced && "animate-bounce [animation-delay:-0.3s]")} />
+        <span className={cn("h-1 w-1 rounded-full bg-dash-text-3", !reduced && "animate-bounce [animation-delay:-0.15s]")} />
+        <span className={cn("h-1 w-1 rounded-full bg-dash-text-3", !reduced && "animate-bounce")} />
       </span>
       {label}
     </div>

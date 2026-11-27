@@ -70,14 +70,14 @@ export async function suspendAccount(ctx: Ctx, reason: string | undefined): Prom
   const { error: revokeError } = await admin.rpc("fn_revoke_user_sessions", { p_user_id: targetId });
   if (revokeError) {
     console.error("suspend: ban applied but session revocation failed", revokeError.message);
-    return NextResponse.json({ error: "suspension incomplete — retry" }, { status: 500 });
+    return NextResponse.json({ error: "suspension incomplete, retry" }, { status: 500 });
   }
 
   const flag = await admin.rpc("fn_suspend_account", { p_actor: actorId, p_target: targetId, p_kind: kind, p_reason: reason ?? null });
   if (flag.error) {
     if (/already suspended/i.test(flag.error.message)) return refuse(ctx, "suspend", flag.error.message); // two people at once: the other one won
     console.error("suspend: ban applied but the profile flag failed", flag.error.message);
-    return NextResponse.json({ error: "suspension incomplete — retry" }, { status: 500 });
+    return NextResponse.json({ error: "suspension incomplete, retry" }, { status: 500 });
   }
 
   await admin.from("security_events").insert({ user_id: targetId, event_type: "account_suspended", metadata: { suspended_by: actorId, kind } });
@@ -97,7 +97,7 @@ export async function reinstateAccount(ctx: Ctx): Promise<NextResponse> {
   if (flag.error) {
     if (/not suspended/i.test(flag.error.message)) return refuse(ctx, "reinstate", flag.error.message);
     console.error("reinstate: unbanned but the profile flag failed", flag.error.message);
-    return NextResponse.json({ error: "reinstatement incomplete — retry" }, { status: 500 });
+    return NextResponse.json({ error: "reinstatement incomplete, retry" }, { status: 500 });
   }
 
   await admin.from("security_events").insert({ user_id: targetId, event_type: "account_reinstated", metadata: { reinstated_by: actorId, kind } });

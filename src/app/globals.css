@@ -41,26 +41,26 @@
   }
 }
 
-/* ---- Public-site theme: ALWAYS DARK (founder decision, Phase 12) ----
-   The Dalolx brand's native surface is obsidian, so the public site has no light mode, no toggle and does not follow the device.
+/* ---- Public-site theme: ALWAYS DARK (founder decision, Phase 12); palette changed on the owner's request ----
+   Now LIGHT: warm paper, white cards, ink panels and one ember accent (src/lib/brand.ts SITE), modelled on the owner's reference screens. Before, the public site has no light mode, no toggle and does not follow the device.
    Scoped to .public-site so the dashboards' token set (tailwind.config.ts, which keeps its light/dark themes) is separate. RGB triplets
    so Tailwind's /opacity works. Values are the brand palette (src/lib/brand.ts); contrast is verified by tests/unit/brand/contrast.test.ts. */
 .public-site {
-  --pub-bg: 11 14 23;
-  --pub-surface: 18 23 38;
-  --pub-text: 244 247 252;
-  --pub-text-2: 170 180 204;
-  --pub-text-3: 135 147 174;
-  --pub-border: 31 39 64;
-  --pub-border-strong: 54 66 95;
-  --pub-accent: 92 227 252;
-  --pub-accent-text: 92 227 252;
-  --pub-action: 92 227 252;
-  --pub-action-hover: 127 235 253;
-  --pub-on-action: 11 14 23;
-  --pub-error: 255 122 107;
-  --pub-success: 76 208 138;
-  color-scheme: dark;
+  --pub-bg: 236 234 229;
+  --pub-surface: 247 246 242;
+  --pub-text: 22 22 26;
+  --pub-text-2: 79 79 86;
+  --pub-text-3: 95 95 102;
+  --pub-border: 217 214 207;
+  --pub-border-strong: 189 185 176;
+  --pub-accent: 181 54 10;
+  --pub-accent-text: 181 54 10;
+  --pub-action: 242 107 69;
+  --pub-action-hover: 232 90 50;
+  --pub-on-action: 22 22 26;
+  --pub-error: 176 46 30;
+  --pub-success: 23 107 64;
+  color-scheme: light;
 }
 
 /* ---- Phase 12: logo colour variables (src/components/brand/Logo.tsx) ----
@@ -69,10 +69,12 @@
 :root {
   --logo-stop-1: 8 10 15; --logo-stop-2: 8 10 15; --logo-stop-3: 8 10 15; --logo-stop-4: 8 10 15; --logo-stop-5: 8 10 15;
   --logo-letter: 8 10 15;
+  --logo-ink: 22 22 26; --logo-ember: 226 88 48;
 }
-.dark, .public-site {
+.dark, .pub-ink {
   --logo-stop-1: 92 227 252; --logo-stop-2: 92 227 252; --logo-stop-3: 90 123 255; --logo-stop-4: 123 77 255; --logo-stop-5: 238 72 187;
   --logo-letter: 244 247 252;
+  --logo-ink: 246 244 239; --logo-ember: 242 107 69;
 }
 
 /* Logo theme colours as CLASSES (not inline styles — the CSP forbids those). Variables are defined above. */
@@ -80,6 +82,8 @@
 .logo-stop-3 { stop-color: rgb(var(--logo-stop-3)); } .logo-stop-4 { stop-color: rgb(var(--logo-stop-4)); }
 .logo-stop-5 { stop-color: rgb(var(--logo-stop-5)); }
 .logo-letter { fill: rgb(var(--logo-letter)); }
+.logo-ink { stroke: rgb(var(--logo-ink)); } .logo-ember { stroke: rgb(var(--logo-ember)); }
+.logo-word { color: rgb(var(--logo-ink)); }
 
 /* Phase 12: `text-text-tertiary` is used in ~120 places without a dark: variant. No single grey reaches 4.5:1 on both a near-white
    and a near-black surface, so dark mode re-maps it here, once, to the AA-passing dark value (tailwind token text.tertiary-dark). */
@@ -103,3 +107,236 @@
 .public-site :where(a, button)[class*="rounded-full"] { transition-property: color, background-color, border-color, scale; transition-duration: 160ms; transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
 .public-site :where(a, button)[class*="rounded-full"]:active { scale: 0.97; }
 @media (prefers-reduced-motion: reduce) { .public-site :where(a, button)[class*="rounded-full"]:active { scale: 1; } }
+
+/* ---- Navigation: floating glass bars (top bar + phone bottom bar) ----
+   Adapted from the Kilinto reference, in Dalolx's own colours. Dark only (the public site has no light mode).
+   The bottom bar's bubble and notch are driven by two attributes set in markup — data-n (tab count) and data-i (lit tab) —
+   so there are no inline styles (the CSP forbids them) and the slide is pure CSS. */
+/* An "ink" island: a near-black panel on the paper page (hero, nav bars, call to action, footer). Inside it the text and accent
+   tokens flip to their on-ink values, so components written with --pub-* work on either ground. */
+.pub-ink, .pub-glass, .pub-bnav {
+  --pub-bg: 22 22 26; --pub-surface: 32 32 36; --pub-text: 246 244 239; --pub-text-2: 185 183 176; --pub-text-3: 154 152 146;
+  --pub-border: 48 48 54; --pub-border-strong: 70 70 78; --pub-accent: 242 107 69; --pub-accent-text: 242 107 69;
+  --pub-error: 255 122 107; --pub-success: 76 208 138; color-scheme: dark;
+}
+.pub-ink { background-color: rgb(22 22 26); color: rgb(246 244 239); }
+.pub-glass {
+  background: rgb(22 22 26 / 0.9);
+  border: 1px solid rgb(var(--pub-border-strong) / 0.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(0 0 0 / 0.25);
+}
+.pub-topbar { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 18px 36px -20px rgb(0 0 0 / 0.75); }
+/* Weaker phones: a lighter blur keeps scrolling smooth. */
+@media (pointer: coarse) { .pub-glass { -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); } }
+/* No glass available, or the person asked for less transparency: a solid, still-readable bar. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pub-glass { background: rgb(var(--pub-surface) / 0.97); } }
+@media (prefers-reduced-transparency: reduce) { .pub-glass { background: rgb(var(--pub-surface)); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+.pub-bnav {
+  --n: 5; --i: 0;
+  --pub-spring: cubic-bezier(0.3, 1.3, 0.5, 1);
+  position: fixed; z-index: 45; height: 68px; max-width: 520px; margin-inline: auto;
+  left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+}
+.pub-bnav[data-n="3"] { --n: 3; } .pub-bnav[data-n="4"] { --n: 4; } .pub-bnav[data-n="5"] { --n: 5; } .pub-bnav[data-n="6"] { --n: 6; } .pub-bnav[data-n="7"] { --n: 7; }
+.pub-bnav[data-i="1"] { --i: 1; } .pub-bnav[data-i="2"] { --i: 2; }
+.pub-bnav[data-i="3"] { --i: 3; } .pub-bnav[data-i="4"] { --i: 4; } .pub-bnav[data-i="5"] { --i: 5; } .pub-bnav[data-i="6"] { --i: 6; }
+.pub-bnav-shadow { position: absolute; inset: 0; border-radius: 34px; box-shadow: 0 22px 34px -14px rgb(0 0 0 / 0.8); }
+.pub-bnav-bg {
+  position: absolute; inset: 0; border-radius: 34px;
+  /* Cut a round notch out of the bar's top edge, centred on the lit tab; the bubble sits in it. */
+  -webkit-mask-image: radial-gradient(circle 36px at 50% 4px, #000 35px, transparent 36px), linear-gradient(#000, #000);
+  mask-image: radial-gradient(circle 36px at 50% 4px, #000 35px, transparent 36px), linear-gradient(#000, #000);
+  -webkit-mask-size: calc(100% / var(--n)) 100%, 100% 100%; mask-size: calc(100% / var(--n)) 100%, 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: calc(var(--i) * 100% / (var(--n) - 1)) 0, 0 0; mask-position: calc(var(--i) * 100% / (var(--n) - 1)) 0, 0 0;
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  transition: -webkit-mask-position 0.45s var(--pub-spring), mask-position 0.45s var(--pub-spring);
+}
+/* On a page that isn't one of the tabs (Legal, Sign in…) there is no notch and no bubble. */
+.pub-bnav[data-i="none"] .pub-bnav-bg { -webkit-mask-image: none; mask-image: none; }
+.pub-bnav-dot {
+  position: absolute; top: -26px; left: 0; z-index: 1; display: grid; place-items: center; width: calc(100% / var(--n)); height: 60px; pointer-events: none;
+  transform: translateX(calc(var(--i) * 100%)); transition: transform 0.45s var(--pub-spring), opacity 0.2s;
+}
+.pub-bnav[data-i="none"] .pub-bnav-dot { opacity: 0; }
+.pub-bnav-dot::before {
+  content: ""; width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(145deg, rgb(var(--pub-action-hover)), rgb(var(--pub-action)) 45%, rgb(var(--logo-stop-3)));
+  box-shadow: 0 10px 24px -8px rgb(var(--pub-accent) / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+.pub-bnav-list { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.pub-bnav-item {
+  position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 30px; color: rgb(var(--pub-text-2));
+  text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.pub-bnav-icon { width: 24px; height: 24px; transition: transform 0.45s var(--pub-spring), color 0.3s; }
+.pub-bnav-item span {
+  position: absolute; bottom: 9px; max-width: 100%; font-size: 12px; font-weight: 700; color: rgb(var(--pub-text)); opacity: 0; transform: translateY(10px);
+  transition: opacity 0.3s, transform 0.4s var(--pub-spring);
+}
+.pub-bnav-item[data-on="true"] .pub-bnav-icon { transform: translateY(-30px); color: rgb(var(--pub-on-action)); }
+.pub-bnav-item[data-on="true"] span { opacity: 1; transform: none; }
+.pub-bnav-item:not([data-on="true"]):active .pub-bnav-icon { transform: scale(0.88); }
+.pub-bnav-item:focus-visible { outline: 3px solid rgb(var(--pub-accent)); outline-offset: -6px; }
+@media (prefers-reduced-motion: reduce) {
+  .pub-bnav-bg, .pub-bnav-dot, .pub-bnav-icon, .pub-bnav-item span { transition: none; }
+}
+
+/* ---- Sign-in screens: small, purposeful motion (all of it switches off for reduced motion) ---- */
+.public-site .auth-rise { animation: auth-rise 0.55s cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes auth-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.public-site .auth-input:focus { box-shadow: 0 0 0 4px rgb(var(--pub-accent) / 0.16); }
+.public-site .auth-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px rgb(var(--pub-error) / 0.18); }
+.public-site .auth-shake, .dash .auth-shake { animation: auth-shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+@keyframes auth-shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); } 30%, 50%, 70% { transform: translateX(-4px); } 40%, 60% { transform: translateX(4px); } }
+.public-site .auth-tick { animation: auth-tick 0.28s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes auth-tick { from { transform: scale(0.6); } to { transform: scale(1); } }
+.public-site .auth-btn:not(:disabled):active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) {
+  .public-site .auth-rise, .public-site .auth-shake, .public-site .auth-tick { animation: none; }
+  .public-site .auth-btn:not(:disabled):active { transform: none; }
+}
+
+/* ---- "How a project runs" notes: a slow, tiny float, offset per card so they never move in step ---- */
+.public-site .process-note { animation: process-float 7s ease-in-out infinite; will-change: transform; }
+.public-site .process-note-b { animation-delay: -2.3s; }
+.public-site .process-note-c { animation-delay: -4.6s; }
+@keyframes process-float { 0%, 100% { transform: translateY(0) rotate(-0.4deg); } 50% { transform: translateY(-6px) rotate(0.4deg); } }
+@media (prefers-reduced-motion: reduce) { .public-site .process-note { animation: none; will-change: auto; } }
+
+
+/* ================= Signed-in areas: the "clay" surface (client, team and owner dashboards) =================
+   Adapted from the KSS clay recipe, in Dalolx colours: every raised thing has a fill, a soft drop shadow falling down, a dark
+   inset along the bottom edge (thickness) and a light inset along the top edge (sheen). Resting = raised, pressed = sunk in,
+   selected = accent. Light comes from the top, always. Only transform and opacity animate. Both themes come from tokens. */
+.dash {
+  color-scheme: light;
+  --d-bg: 232 237 248; --d-card: 247 249 254; --d-soft: 240 244 252; --d-well: 222 229 244;
+  --d-text: 14 20 38; --d-text-2: 66 78 107; --d-text-3: 84 96 126; --d-line: 211 219 237;
+  --d-accent: 48 61 200; --d-accent-ink: 255 255 255;
+  --d-good: 14 94 54; --d-warn: 138 76 8; --d-crit: 160 36 26;
+  --d-light: 255 255 255; --d-light-a: 0.95; --d-shade: 92 112 160; --d-shade-a: 0.2; --d-drop: 70 90 140; --d-drop-a: 0.26;
+  /* the shared bubble bar and glass read these names */
+  --pub-surface: var(--d-card); --pub-border-strong: var(--d-line); --pub-text: var(--d-text); --pub-text-2: var(--d-text-2);
+  --pub-action: var(--d-accent); --pub-action-hover: var(--d-accent); --pub-on-action: var(--d-accent-ink); --pub-accent: var(--d-accent); --logo-stop-3: 90 123 255;
+}
+.dash.dark {
+  color-scheme: dark;
+  --d-bg: 11 14 23; --d-card: 21 27 45; --d-soft: 27 34 56; --d-well: 9 12 20;
+  --d-text: 244 247 252; --d-text-2: 170 180 204; --d-text-3: 135 147 174; --d-line: 40 49 78;
+  --d-accent: 92 227 252; --d-accent-ink: 6 34 42;
+  --d-good: 76 208 138; --d-warn: 242 176 74; --d-crit: 255 122 107;
+  --d-light-a: 0.07; --d-shade: 0 0 0; --d-shade-a: 0.5; --d-drop: 0 0 0; --d-drop-a: 0.55;
+}
+.dash { --clay-spring: cubic-bezier(0.3, 1.3, 0.5, 1); --clay-spring-hard: cubic-bezier(0.2, 1.6, 0.4, 1); }
+.dash .clay-float { box-shadow: 0 30px 60px -24px rgb(var(--d-drop) / var(--d-drop-a)), inset 0 -4px 8px rgb(var(--d-shade) / var(--d-shade-a)), inset 0 3px 4px rgb(var(--d-light) / var(--d-light-a)); }
+
+/* raised surface: cards, panels */
+.dash .clay {
+  background: rgb(var(--d-card)); border-radius: 24px;
+  box-shadow: 0 16px 30px -14px rgb(var(--d-drop) / var(--d-drop-a)), inset 0 -4px 8px rgb(var(--d-shade) / var(--d-shade-a)), inset 0 3px 4px rgb(var(--d-light) / var(--d-light-a));
+}
+.dash .clay-soft { background: rgb(var(--d-soft)); }
+/* sunk surface: inputs, tracks, the area behind a chart */
+.dash .clay-well {
+  background: rgb(var(--d-well)); border-radius: 18px;
+  box-shadow: 0 0 0 0 transparent, inset 0 4px 8px rgb(var(--d-shade) / var(--d-shade-a)), inset 0 -2px 3px rgb(var(--d-light) / calc(var(--d-light-a) * 0.55));
+}
+/* pressable: buttons and tappable rows. Hover lifts, press sinks. */
+.dash .clay-press {
+  transition: transform 0.28s var(--clay-spring), box-shadow 0.2s;
+  box-shadow: 0 10px 18px -10px rgb(var(--d-drop) / var(--d-drop-a)), inset 0 -3px 6px rgb(var(--d-shade) / var(--d-shade-a)), inset 0 2px 3px rgb(var(--d-light) / var(--d-light-a));
+}
+.dash .clay-press:hover:not(:disabled) { transform: translateY(-2px); }
+.dash .clay-press:active:not(:disabled) {
+  transform: translateY(2px) scale(1, 0.97); transition-duration: 0.12s;
+  box-shadow: 0 2px 4px -2px rgb(var(--d-drop) / var(--d-drop-a)), inset 0 4px 8px rgb(var(--d-shade) / calc(var(--d-shade-a) * 1.4)), inset 0 -2px 3px rgb(var(--d-light) / calc(var(--d-light-a) * 0.5));
+}
+.dash .clay-accent {
+  background: linear-gradient(165deg, rgb(var(--d-accent)), rgb(var(--d-accent) / 0.82)); color: rgb(var(--d-accent-ink));
+  box-shadow: 0 12px 22px -10px rgb(var(--d-accent) / 0.55), inset 0 -4px 8px rgb(0 0 0 / 0.2), inset 0 3px 4px rgb(255 255 255 / 0.35);
+}
+.dash .clay-accent:active:not(:disabled) { box-shadow: 0 2px 4px -2px rgb(var(--d-accent) / 0.5), inset 0 4px 8px rgb(0 0 0 / 0.28), inset 0 -2px 3px rgb(255 255 255 / 0.2); }
+.dash :focus-visible { outline: 3px solid rgb(var(--d-accent)); outline-offset: 3px; }
+.dash .clay-rise { animation: clay-rise 0.5s cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes clay-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.dash .clay-stagger > * { animation: clay-rise 0.5s cubic-bezier(0.23, 1, 0.32, 1) both; }
+.dash .clay-stagger > *:nth-child(2) { animation-delay: 0.05s; } .dash .clay-stagger > *:nth-child(3) { animation-delay: 0.1s; }
+.dash .clay-stagger > *:nth-child(4) { animation-delay: 0.15s; } .dash .clay-stagger > *:nth-child(5) { animation-delay: 0.2s; }
+.dash .clay-stagger > *:nth-child(6) { animation-delay: 0.25s; }
+.dash .dash-topbar { background: rgb(var(--d-bg) / 0.72); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); border-bottom: 1px solid rgb(var(--d-line) / 0.7); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .dash .dash-topbar { background: rgb(var(--d-bg)); } }
+@media (prefers-reduced-transparency: reduce) { .dash .dash-topbar { background: rgb(var(--d-bg)); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* sidebar item: flat at rest, raised when current */
+.dash .dash-nav-item { transition: background-color 0.2s, color 0.2s, transform 0.28s var(--clay-spring); }
+.dash .dash-nav-item:hover { transform: translateX(2px); }
+.dash .dash-nav-item[aria-current="page"] {
+  background: rgb(var(--d-card)); color: rgb(var(--d-text)); transform: none;
+  box-shadow: 0 10px 18px -10px rgb(var(--d-drop) / var(--d-drop-a)), inset 0 -3px 6px rgb(var(--d-shade) / var(--d-shade-a)), inset 0 2px 3px rgb(var(--d-light) / var(--d-light-a));
+}
+.dash .dash-nav-item[aria-current="page"] svg { color: rgb(var(--d-accent)); }
+/* circular theme switch (progressive: only where the browser supports view transitions) */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+@media (prefers-reduced-motion: reduce) {
+  .dash .clay-press, .dash .dash-nav-item { transition: none; }
+  .dash .clay-rise, .dash .clay-stagger > * { animation: none; }
+  .dash .clay-press:hover:not(:disabled), .dash .clay-press:active:not(:disabled), .dash .dash-nav-item:hover { transform: none; }
+}
+
+/* ---- Public site: slow colour fields behind the closing call to action and the page heroes (pure CSS, transform only) ---- */
+@keyframes aurora-a { from { transform: translate3d(-8%, -4%, 0) scale(1); } to { transform: translate3d(10%, 6%, 0) scale(1.15); } }
+@keyframes aurora-b { from { transform: translate3d(6%, 5%, 0) scale(1.1); } to { transform: translate3d(-12%, -3%, 0) scale(0.95); } }
+@keyframes aurora-c { from { transform: translate3d(0, 8%, 0) scale(0.92); } to { transform: translate3d(5%, -8%, 0) scale(1.18); } }
+.public-site .aurora-blob { position: absolute; border-radius: 9999px; filter: blur(64px); will-change: transform; }
+.public-site .aurora-a { animation: aurora-a 18s ease-in-out infinite alternate; background: radial-gradient(closest-side, rgb(242 107 69 / 0.42), transparent); }
+.public-site .aurora-b { animation: aurora-b 22s ease-in-out infinite alternate; background: radial-gradient(closest-side, rgb(245 166 35 / 0.26), transparent); }
+.public-site .aurora-c { animation: aurora-c 26s ease-in-out infinite alternate; background: radial-gradient(closest-side, rgb(242 107 69 / 0.16), transparent); }
+@media (prefers-reduced-motion: reduce) { .public-site .aurora-blob { animation: none; will-change: auto; } }
+
+/* ---- Portal motion layer: small, physical, and always optional ---- */
+.dash .dash-reveal { transition: opacity 0.7s cubic-bezier(0.32, 0.72, 0, 1), transform 0.7s cubic-bezier(0.32, 0.72, 0, 1); }
+.dash .dash-reveal[data-armed="true"] { opacity: 0; transform: translateY(18px); }
+.dash .dash-reveal[data-armed="done"] { opacity: 1; transform: none; }
+/* a card that answers the pointer: lifts, and its accent edge warms up */
+.dash .clay-lift { transition: transform 0.35s var(--clay-spring), box-shadow 0.3s; }
+.dash .clay-lift:hover { transform: translateY(-3px); }
+.dash .clay-lift:active { transform: translateY(0) scale(0.99); transition-duration: 0.12s; }
+/* progress that fills in from the left when it appears */
+.dash .bar-grow { transform-box: fill-box; transform-origin: left center; animation: bar-grow 0.9s cubic-bezier(0.32, 0.72, 0, 1) 0.15s both; }
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* a success check that draws itself */
+.dash .dash-tick-ring { stroke-dasharray: 63; stroke-dashoffset: 63; animation: tick-draw 0.5s ease-out forwards; }
+.dash .dash-tick-path { stroke-dasharray: 20; stroke-dashoffset: 20; animation: tick-draw 0.35s ease-out 0.35s forwards; }
+@keyframes tick-draw { to { stroke-dashoffset: 0; } }
+/* skeletons shimmer instead of blinking */
+.dash .dash-shimmer { position: relative; overflow: hidden; }
+.dash .dash-shimmer::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(var(--d-light) / 0.1), transparent); animation: shimmer 1.6s ease-in-out infinite; }
+@keyframes shimmer { to { transform: translateX(100%); } }
+/* an empty-state icon that breathes */
+.dash .dash-breathe { animation: breathe 4.5s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+/* a dot that pulses once to say "this needs you" */
+.dash .dash-ping::after { content: ""; position: absolute; inset: -3px; border-radius: inherit; border: 2px solid rgb(var(--d-accent)); animation: ping-once 1.8s ease-out 2; opacity: 0; }
+@keyframes ping-once { 0% { opacity: 0.8; transform: scale(0.9); } 100% { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) {
+  .dash .dash-reveal { transition: none; }
+  .dash .dash-reveal[data-armed="true"] { opacity: 1; transform: none; }
+  .dash .bar-grow, .dash .dash-breathe, .dash .dash-ping::after { animation: none; }
+  .dash .dash-tick-ring, .dash .dash-tick-path { animation: none; stroke-dashoffset: 0; }
+  .dash .dash-shimmer::after { animation: none; display: none; }
+  .dash .clay-lift:hover, .dash .clay-lift:active { transform: none; }
+}
+
+/* ---- Landing product window (ProductWindow.tsx): entrance and typing dots. Transform and opacity only. ---- */
+@keyframes pw-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pw-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+.pw-in { animation: pw-in .45s cubic-bezier(.2,.8,.2,1) both; }
+.pw-row { animation: pw-in .5s cubic-bezier(.2,.8,.2,1) both; }
+.pw-row[data-i="0"] { animation-delay: 60ms; } .pw-row[data-i="1"] { animation-delay: 140ms; }
+.pw-row[data-i="2"] { animation-delay: 220ms; } .pw-row[data-i="3"] { animation-delay: 300ms; }
+.pw-dot { animation: pw-dot 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pw-in, .pw-row, .pw-dot { animation: none; } }

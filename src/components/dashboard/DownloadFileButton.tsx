@@ -29,15 +29,15 @@ export function DownloadFileButton({ fileId, label }: { fileId: string; label: s
         onClick={open}
         disabled={loading}
         className={cn(
-          "inline-flex items-center gap-1.5 text-body-sm font-medium text-accent-text underline underline-offset-2 hover:no-underline",
-          "dark:text-accent-text-dark",
+          "inline-flex items-center gap-1.5 text-body-sm font-medium text-dash-accent underline underline-offset-2 hover:no-underline",
+          "",
           loading && "opacity-60"
         )}
       >
         {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Download className="h-3.5 w-3.5" aria-hidden="true" />}
         {label}
       </button>
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
     </div>
   );
 }

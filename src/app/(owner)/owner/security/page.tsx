@@ -1,7 +1,10 @@
 import { createServerSupabaseClient } from "@/server/supabase/server-client";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { EmptyState } from "@/components/foundations/EmptyState";
+import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
+import { SectionHeader } from "@/components/dashboard/ui/SectionHeader";
+import { DataTable } from "@/components/dashboard/ui/DataTable";
 
 export default async function OwnerSecurityPage() {
   const supabase = await createServerSupabaseClient();
@@ -12,43 +15,70 @@ export default async function OwnerSecurityPage() {
 
   if (eventsError || auditError) throw new Error("Could not load security data.");
 
+  const stamp = (iso: string) => new Date(iso).toISOString().replace("T", " ").slice(0, 16) + " UTC";
+  const short = (id: string | null) => (id ? `${id.slice(0, 8)}…` : "system");
+
   return (
     <div className="flex flex-col gap-10">
-      <PageHeader title="Security" description="Recent security events and privileged actions." />
+      <PageHeader title="Security" description="Sign-ins, moderation and every privileged action, newest first. If something looks wrong, this is where you will see it first." actions={<Link href="/owner/audit-logs" className="clay clay-press inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-5 text-body-sm font-semibold text-dash-text">Open audit log</Link>} />
 
       <section>
-        <h2 className="text-h4 font-medium text-text-primary dark:text-text-primary-dark">Security events</h2>
+        <SectionHeader title="Security events" hint="Latest 50: sign-ins, moderation and similar" />
         {!events || events.length === 0 ? (
-          <div className="mt-4">
-            <EmptyState icon={<ShieldAlert className="h-6 w-6" />} title="Nothing logged yet" description="Login attempts, moderation actions, and other security events will appear here." />
-          </div>
+          <EmptyState icon={<ShieldAlert className="h-6 w-6" />} title="Nothing logged yet" description="No security events have been recorded yet. Sign-ins and moderation actions will appear here as they happen." />
         ) : (
-          <div className="mt-4 divide-y divide-border-subtle border-t border-border-subtle text-body-sm dark:divide-border-subtle-dark dark:border-border-subtle-dark">
-            {events.map((e) => (
-              <div key={e.id} className="flex items-center justify-between gap-4 py-3">
-                <span className="font-mono text-caption text-text-primary dark:text-text-primary-dark">{e.event_type}</span>
-                <span className="shrink-0 text-caption text-text-tertiary">{new Date(e.created_at).toLocaleString()}</span>
-              </div>
-            ))}
-          </div>
+          <DataTable
+            caption="Security events, newest first"
+            searchLabel="Search security events"
+            pageSize={10}
+            columns={[
+              { key: "when", label: "When", sortable: true },
+              { key: "type", label: "Event", sortable: true, mono: true },
+              { key: "who", label: "Person", mono: true },
+            ]}
+            rows={events.map((e) => ({
+              id: e.id as string,
+              cells: {
+                when: { text: stamp(e.created_at), sort: Date.parse(e.created_at) },
+                type: { text: e.event_type as string },
+                who: { text: short(e.user_id as string | null) },
+              },
+            }))}
+            primaryKey="type"
+            sortKey="when"
+            sortDir="desc"
+            emptyText="No events match."
+          />
         )}
       </section>
 
       <section>
-        <h2 className="text-h4 font-medium text-text-primary dark:text-text-primary-dark">Audit log</h2>
+        <SectionHeader title="Privileged actions" hint="Latest 50 entries of the audit log" />
         {!auditLog || auditLog.length === 0 ? (
-          <div className="mt-4">
-            <EmptyState title="Nothing logged yet" description="Privileged actions (payment verification, contract signing, moderation) will appear here." />
-          </div>
+          <EmptyState title="Nothing logged yet" description="Nothing privileged has happened yet. Verifying a payment, signing a contract or moderating content will be recorded here." />
         ) : (
-          <div className="mt-4 divide-y divide-border-subtle border-t border-border-subtle text-body-sm dark:divide-border-subtle-dark dark:border-border-subtle-dark">
-            {auditLog.map((a) => (
-              <div key={a.id} className="flex items-center justify-between gap-4 py-3">
-                <span className="text-text-primary dark:text-text-primary-dark">{a.action.replace(/_/g, " ").toLowerCase()}</span>
-                <span className="shrink-0 text-caption text-text-tertiary">{new Date(a.created_at).toLocaleString()}</span>
-              </div>
-            ))}
-          </div>
+          <DataTable
+            caption="Privileged actions, newest first"
+            searchLabel="Search privileged actions"
+            pageSize={10}
+            columns={[
+              { key: "when", label: "When", sortable: true },
+              { key: "action", label: "Action", sortable: true },
+              { key: "entity", label: "Entity", sortable: true },
+            ]}
+            rows={auditLog.map((a) => ({
+              id: a.id as string,
+              cells: {
+                when: { text: stamp(a.created_at), sort: Date.parse(a.created_at) },
+                action: { text: a.action.replace(/_/g, " ").toLowerCase() },
+                entity: { text: a.entity_type ?? "", note: a.entity_id ? `${a.entity_id.slice(0, 8)}…` : undefined },
+              },
+            }))}
+            primaryKey="action"
+            sortKey="when"
+            sortDir="desc"
+            emptyText="No actions match."
+          />
         )}
       </section>
     </div>

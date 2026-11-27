@@ -4,9 +4,9 @@ import { GiveConsentButton, TestimonialForm, WithdrawConsentButton, ModerateTest
 import { canPublish, canUnpublish, canShareFeedback, canWithdraw, wasEdited, type TestimonialView } from "@/domain/testimonials/state";
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-const TEXT = "text-body-sm text-text-secondary dark:text-text-secondary-dark";
-const HEAD = "text-h4 font-medium text-text-primary dark:text-text-primary-dark";
-const QUOTE = "whitespace-pre-wrap text-body italic text-text-primary dark:text-text-primary-dark";
+const TEXT = "text-body-sm text-dash-text-2";
+const HEAD = "text-h4 font-medium text-dash-text";
+const QUOTE = "whitespace-pre-wrap text-body italic text-dash-text";
 
 export interface ClientTestimonial extends TestimonialView { id: string; created_at: string }
 
@@ -31,16 +31,16 @@ export function ClientTestimonialPanel({ projectId, projectStatus, testimonial, 
         <h2 className={HEAD}>Your feedback</h2>
         <StatusBadge label={published ? "Published" : testimonial.client_consent_given ? "Awaiting review" : "Private"} tone={published ? "success" : "neutral"} />
       </div>
-      <p className={`mt-1 ${TEXT}`}>{`Thank you — submitted on ${fmt(testimonial.created_at)}.`}</p>
+      <p className={`mt-1 ${TEXT}`}>{`Thank you. Submitted on ${fmt(testimonial.created_at)}.`}</p>
       {testimonial.client_consent_given ? (
         <div className="mt-3 flex flex-col gap-3">
           <div data-testid="what-we-publish">
-            <p className="text-caption font-medium text-text-tertiary">What we publish</p>
+            <p className="text-caption font-medium text-dash-text-3">What we publish</p>
             <p className={QUOTE}>&ldquo;{testimonial.quote}&rdquo;</p>
           </div>
           {edited && (
             <div data-testid="what-you-wrote">
-              <p className="text-caption font-medium text-text-tertiary">What you wrote</p>
+              <p className="text-caption font-medium text-dash-text-3">What you wrote</p>
               <p className={QUOTE}>&ldquo;{testimonial.original_quote}&rdquo;</p>
             </div>
           )}
@@ -48,7 +48,7 @@ export function ClientTestimonialPanel({ projectId, projectStatus, testimonial, 
         </div>
       ) : (
         <div className="mt-3" data-testid="what-you-wrote">
-          <p className="text-caption font-medium text-text-tertiary">What you wrote</p>
+          <p className="text-caption font-medium text-dash-text-3">What you wrote</p>
           <p className={QUOTE}>&ldquo;{testimonial.original_quote}&rdquo;</p>
           <p className={`mt-2 ${TEXT}`}>This is shared privately with the Dalolx team and is not published.</p>
           <div className="mt-3"><GiveConsentButton testimonialId={testimonial.id} /></div>
@@ -66,7 +66,7 @@ export interface TeamTestimonial extends TestimonialView {
 /** Team list. `canModerate` comes from fn_is_founder_or_owner on the page; the API checks it again. */
 export function TestimonialModerationList({ rows, canModerate }: { rows: TeamTestimonial[]; canModerate: boolean }) {
   return (
-    <div className="divide-y divide-border-subtle border-t border-border-subtle dark:divide-border-subtle-dark dark:border-border-subtle-dark">
+    <div className="divide-y divide-dash-line/60 border-t border-dash-line">
       {rows.map((t) => {
         const consent = t.client_consent_given;
         return (
@@ -74,8 +74,8 @@ export function TestimonialModerationList({ rows, canModerate }: { rows: TeamTes
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <p className={QUOTE}>&ldquo;{t.quote}&rdquo;</p>
-                <p className="mt-1 text-caption text-text-tertiary">
-                  {t.author_name}{t.author_title ? `, ${t.author_title}` : ""} · {t.organizations?.name ?? "—"} · {t.projects?.title ?? "—"} · {fmt(t.created_at)}
+                <p className="mt-1 text-caption text-dash-text-3">
+                  {t.author_name}{t.author_title ? `, ${t.author_title}` : ""} · {t.organizations?.name ?? "-"} · {t.projects?.title ?? "-"} · {fmt(t.created_at)}
                 </p>
               </div>
               <div className="flex flex-shrink-0 flex-col items-end gap-1">
@@ -86,17 +86,17 @@ export function TestimonialModerationList({ rows, canModerate }: { rows: TeamTes
             </div>
             {wasEdited(t) && (
               <details className="mt-2">
-                <summary className="cursor-pointer text-caption text-text-secondary dark:text-text-secondary-dark">Original wording</summary>
+                <summary className="cursor-pointer text-caption text-dash-text-2">Original wording</summary>
                 <p className={`mt-1 ${QUOTE}`}>&ldquo;{t.original_quote}&rdquo;</p>
               </details>
             )}
             {canModerate ? (
               <>
                 <ModerateTestimonialControls id={t.id} quote={t.quote} canPublish={canPublish(t)} canUnpublish={canUnpublish(t)} />
-                {!consent && <p className="mt-2 text-caption text-text-secondary dark:text-text-secondary-dark">Cannot be published: the client did not agree to publish it.</p>}
+                {!consent && <p className="mt-2 text-caption text-dash-text-2">Cannot be published: the client did not agree to publish it.</p>}
               </>
             ) : (
-              <p className="mt-2 text-caption text-text-secondary dark:text-text-secondary-dark">Only founders and the owner can publish or edit testimonials.</p>
+              <p className="mt-2 text-caption text-dash-text-2">Only founders and the owner can publish or edit testimonials.</p>
             )}
           </div>
         );

@@ -1,0 +1,105 @@
+/* ==========================================================================
+   dalolx intro — styles                                         v1.0.0
+   Everything is prefixed `dx-` / `--dx-` so it cannot collide with site CSS.
+   Load this in <head> (blocking) so the overlay paints on the very first frame.
+   ========================================================================== */
+
+:root {
+  --dx-bg: #16161A;
+  --dx-ink: #F6F4EF;
+  --dx-mute: #B9B7B0;
+  --dx-cyan: #F6F4EF;
+  --dx-blue: #FF8A63;
+  --dx-violet: #F26B45;
+  --dx-magenta: #E25830;
+  --dx-line: rgba(242, 107, 69, .20);
+  --dx-mono: var(--font-mono), 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --dx-z: 9999;                       /* raise if your site has something above 9999 */
+}
+
+/* Scroll is locked while the intro plays (the head snippet sets this class, the JS removes it). */
+html.dx-lock { overflow: hidden; }
+/* Safety net: if the JS never starts (blocked CDN, error), the head snippet adds this after a few seconds. */
+html.dx-failsafe #dx-intro { display: none !important; }
+
+/* ---------- Overlay ---------- */
+#dx-intro { position: fixed; inset: 0; z-index: var(--dx-z); overflow: hidden; display: block; }
+/* Before the timeline starts only the dark background shows, so there is never a flash of the page or of half-built art. */
+#dx-intro:not(.is-go) > :not(.dx-bg) { visibility: hidden; }
+#dx-intro .dx-bg { position: absolute; inset: 0; background: var(--dx-bg); }
+.dx-grid {
+  position: absolute; inset: 0; opacity: .55; pointer-events: none;
+  background-image: linear-gradient(var(--dx-line) 1px, transparent 1px), linear-gradient(90deg, var(--dx-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(circle at 50% 46%, #000, transparent 62%);
+  mask-image: radial-gradient(circle at 50% 46%, #000, transparent 62%);
+}
+.dx-fx { position: absolute; inset: 0; pointer-events: none; }
+.dx-glow {
+  position: absolute; left: 0; right: 0; margin-inline: auto; pointer-events: none;
+  top: 46%; width: min(92vw, 920px); height: min(92vw, 920px); margin-top: calc(min(92vw, 920px) / -2);
+  background: radial-gradient(closest-side, rgba(242, 107, 69, .38), rgba(226, 88, 48, .14) 55%, transparent 76%);
+}
+.dx-stage {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(22px, 5vh, 44px); perspective: 900px; pointer-events: none; padding-bottom: 40px;
+}
+.dx-tilt { display: block; }
+.dx-logo { display: block; width: clamp(210px, 34vw, 360px); height: auto; overflow: visible; }
+.dx-fillp { stroke-width: 3; stroke-linejoin: round; }
+.dx-ring { fill: none; stroke: #fff; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+
+/* Wordmark: glyph outlines (Space Grotesk Bold, baked into SVG paths, so no font is needed for it). */
+.dx-word { margin: 0; display: flex; justify-content: center; }
+.dx-wordsvg { display: block; width: calc(clamp(56px, 11vw, 112px) * 2.708); height: auto; overflow: visible; }
+.dx-gl { fill: #F6F4EF; fill-opacity: 0; stroke-width: 24; stroke-linecap: round; stroke-linejoin: round; }
+.dx-gl.s1 { stroke: url(#dx-gW1); }
+.dx-gl.s2 { stroke: url(#dx-gW2); }
+.dx-gl.s3 { stroke: url(#dx-gW3); }
+.dx-gl.x  { fill: url(#dx-gWx); }
+/* Stroke-draw: adapted from the Uiverse loader (dash chase along each glyph, rotating gradient).
+   pathLength="360" on every glyph path keeps the dash maths identical for every letter. */
+.dx-word.is-writing .dx-gl { animation: dx-dashArray var(--dx-dd, 1.1s) ease-in-out infinite, dx-dashOffset var(--dx-dd, 1.1s) linear infinite; }
+@keyframes dx-dashArray {
+  0%   { stroke-dasharray: 0 1 359 0; }
+  50%  { stroke-dasharray: 0 359 1 0; }
+  100% { stroke-dasharray: 359 1 0 0; }
+}
+@keyframes dx-dashOffset {
+  0%   { stroke-dashoffset: 365; }
+  100% { stroke-dashoffset: 5; }
+}
+
+.dx-tag {
+  margin: 0; padding-inline: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: .6em 1em;
+  font: 500 clamp(11px, 1.55vw, 14px)/1 var(--dx-mono); letter-spacing: .3em; text-transform: uppercase;
+  color: rgba(246, 244, 239, .26);
+}
+.dx-tag u { text-decoration: none; opacity: .5; }
+
+.dx-skip {
+  position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+  font: 500 12px/1 var(--dx-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--dx-mute);
+  background: none; border: 1px solid var(--dx-line); border-radius: 999px; padding: 10px 16px; cursor: pointer;
+}
+.dx-skip:hover { color: var(--dx-ink); }
+.dx-skip:focus-visible { outline: 2px solid var(--dx-cyan); outline-offset: 3px; }
+
+/* ---------- Animated X for the navbar / footer (markup in src/nav-logo.html) ---------- */
+/* Give it a width wherever you place it, e.g. `.dx-xmark { width: 36px; }`. Colour is clipped inside the shards. */
+.dx-xmark { display: block; width: 36px; height: auto; overflow: visible; }
+
+/* Optional: animated gradient on the "x" of the text wordmark (<b> inside the brand link) */
+.dx-brand-x {
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--dx-cyan), var(--dx-blue), var(--dx-violet), var(--dx-magenta), var(--dx-cyan));
+  background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: dx-xtext 6s linear infinite;
+}
+@keyframes dx-xtext { to { background-position: -300% 0; } }
+@media (prefers-reduced-motion: reduce) { .dx-brand-x { animation: none; } }
+
+/* No-JS / failed-script safety: if the script has not started within 6s, the overlay fades out by itself. */
+html:not(.dx-started) #dx-intro { animation: dx-fs .01s 6s forwards; }
+@keyframes dx-fs { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+.dx-defs { position: absolute; width: 0; height: 0; overflow: hidden; }

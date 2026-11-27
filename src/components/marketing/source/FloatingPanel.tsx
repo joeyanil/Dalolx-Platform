@@ -106,7 +106,7 @@ export function FloatingPanelTrigger({
       aria-expanded={open}
       onClick={() => setOpen(true)}
       className={cn(
-        "inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#5CE3FC]/40 bg-[#121726] px-5 py-2.5 text-sm font-semibold text-[#F4F7FC] shadow-lg shadow-black/30 transition-colors hover:border-[#5CE3FC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CE3FC]",
+        "inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#F26B45]/40 bg-[#202024] px-5 py-2.5 text-sm font-semibold text-[#F6F4EF] shadow-lg shadow-black/30 transition-colors hover:border-[#F26B45] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F26B45]",
         open && "invisible",
         className,
       )}
@@ -146,7 +146,7 @@ export function FloatingPanelContent({ children, className }: { children: React.
           layoutId={`floating-panel-${uid}`}
           transition={SPRING}
           className={cn(
-            "absolute bottom-0 right-0 z-50 max-w-[calc(100vw-2rem)] origin-bottom-right overflow-hidden rounded-2xl border border-[#5CE3FC]/35 bg-[#121726] text-[#F4F7FC] shadow-2xl shadow-black/50",
+            "absolute bottom-0 right-0 z-50 max-w-[calc(100vw-2rem)] origin-bottom-right overflow-hidden rounded-2xl border border-[#F26B45]/35 bg-[#202024] text-[#F6F4EF] shadow-2xl shadow-black/50",
             className,
           )}
         >
@@ -206,7 +206,7 @@ export const FloatingPanelLabel = ({
   htmlFor: string;
   className?: string;
 }) => (
-  <label htmlFor={htmlFor} className={cn("text-xs font-semibold uppercase tracking-[0.16em] text-[#5CE3FC]", className)}>
+  <label htmlFor={htmlFor} className={cn("text-xs font-semibold uppercase tracking-[0.16em] text-[#F26B45]", className)}>
     {children}
   </label>
 );
@@ -221,7 +221,7 @@ export function FloatingPanelTextarea({ className, id, placeholder }: { classNam
       maxLength={600}
       onChange={(e) => setNote(e.target.value)}
       className={cn(
-        "min-h-[96px] w-full resize-none rounded-lg border border-white/15 bg-[#0B0E17] p-3 text-base text-[#F4F7FC] placeholder:text-[#8793AE] focus:border-[#5CE3FC] focus:outline-none focus:ring-2 focus:ring-[#5CE3FC]/40",
+        "min-h-[96px] w-full resize-none rounded-lg border border-white/15 bg-[#16161A] p-3 text-base text-[#F6F4EF] placeholder:text-[#9A9892] focus:border-[#F26B45] focus:outline-none focus:ring-2 focus:ring-[#F26B45]/40",
         className,
       )}
     />
@@ -243,7 +243,7 @@ export function FloatingPanelCloseButton({ className }: { className?: string }) 
         triggerRef.current?.focus();
       }}
       className={cn(
-        "inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-[#AAB4CC] transition-colors hover:bg-white/10 hover:text-[#F4F7FC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5CE3FC]",
+        "inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-[#B9B7B0] transition-colors hover:bg-white/10 hover:text-[#F6F4EF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F26B45]",
         className,
       )}
     >
@@ -259,7 +259,7 @@ export function FloatingPanelSubmitButton({ className, children = "Continue" }: 
       type="submit"
       disabled={note.trim().length === 0}
       className={cn(
-        "inline-flex min-h-[44px] cursor-pointer items-center rounded-full bg-[#5CE3FC] px-5 text-sm font-semibold text-[#0B0E17] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4F7FC] disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex min-h-[44px] cursor-pointer items-center rounded-full bg-[#F26B45] px-5 text-sm font-semibold text-[#16161A] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6F4EF] disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
     >

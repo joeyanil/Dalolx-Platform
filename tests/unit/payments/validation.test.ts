@@ -35,3 +35,18 @@ describe("submitPaymentSchema", () => {
     }
   );
 });
+
+describe("screenshot-only payment methods", () => {
+  const base = { organizationId: "11111111-1111-1111-1111-111111111111", amount: "100", currency: "ETB", screenshotFileId: "22222222-2222-2222-2222-222222222222" };
+  it("accepts a bank or Telebirr payment with only the screenshot", () => {
+    expect(submitPaymentSchema.safeParse({ ...base, method: "cbe" }).success).toBe(true);
+    expect(submitPaymentSchema.safeParse({ ...base, method: "telebirr" }).success).toBe(true);
+  });
+  it("still asks for the transaction ID and time on USDT and Payoneer", () => {
+    for (const method of ["usdt_trc20", "payoneer"]) {
+      const r = submitPaymentSchema.safeParse({ ...base, method });
+      expect(r.success).toBe(false);
+      expect(submitPaymentSchema.safeParse({ ...base, method, transactionReference: "abc123", transactionDatetime: "2026-11-01T10:00:00Z" }).success).toBe(true);
+    }
+  });
+});

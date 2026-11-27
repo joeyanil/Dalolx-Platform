@@ -47,10 +47,12 @@ describe("sitemap.xml", () => {
   });
 });
 
-describe("Phase 12: the home hero h1 is named for assistive tech", () => {
-  it("the decorative-looking wordmark svg carries the brand name (aria-label) so the h1's accessible name starts with \"Dalolx\"", async () => {
+describe("the home hero heading", () => {
+  it("has exactly one h1, and it is plain readable text (no logo art standing in for words)", async () => {
     const { readFileSync } = await import("node:fs");
     const src = readFileSync("src/components/marketing/HeroSection.tsx", "utf8");
-    expect(src).toMatch(/<LogoWordmark[^>]*title="Dalolx"/);
+    expect((src.match(/<h1[\s>]/g) ?? []).length).toBe(1);
+    expect(src).toContain("We build the software your business");
+    expect(src).not.toContain("<LogoWordmark");
   });
 });

@@ -1,18 +1,7 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
-// Motion addendum §25: cards do not float or bounce; hover is a subtle
-// border/shadow change only, and internal (team/owner) surfaces should be
-// even more restrained than the client dashboard.
-export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn(
-        "rounded-lg border border-border-subtle bg-surface p-6",
-        "dark:border-border-subtle-dark dark:bg-surface-dark",
-        className
-      )}
-      {...props}
-    />
-  );
+/** A raised clay panel. `interactive` makes the whole card a pressable surface (it lifts on hover, sinks when pressed). */
+export function Card({ className, interactive, ...props }: HTMLAttributes<HTMLDivElement> & { interactive?: boolean }) {
+  return <div className={cn("clay p-5 sm:p-6", interactive && "clay-lift cursor-pointer", className)} {...props} />;
 }

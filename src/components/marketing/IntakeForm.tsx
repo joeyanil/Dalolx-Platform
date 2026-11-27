@@ -27,10 +27,12 @@ const COMMERCIAL = [
   { value: "retainer", label: "An ongoing retainer" },
 ];
 const DELIVERY = [
-  { value: "hybrid", label: "Not sure yet — let's discuss" },
+  { value: "hybrid", label: "Not sure yet, let's talk it through" },
   { value: "build_and_handoff", label: "Build it, then hand it over" },
   { value: "build_and_manage", label: "Build it and keep managing it" },
 ];
+
+const STARTERS = ["We need a website for our business.", "We need a mobile app.", "We need an internal tool for our team.", "We need a security review."];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -106,7 +108,7 @@ export function IntakeForm({ initialBrief = "" }: { initialBrief?: string }) {
       if (!res.ok) {
         setServerError(
           res.status === 429
-            ? "You've sent a few requests today already — please try again tomorrow, or email us."
+            ? "You've sent a few requests today already. Please try again tomorrow, or email us."
             : res.status === 403
               ? "We couldn't confirm you're human. Please complete the check and try again."
               : "We couldn't send that just now. Please try again in a moment.",
@@ -141,6 +143,12 @@ export function IntakeForm({ initialBrief = "" }: { initialBrief?: string }) {
         <p data-pop className="mx-auto mt-3 max-w-sm text-body text-pub-text-2">
           Thank you, {f.contactName.split(" ")[0]}. We&apos;ll read your brief and come back to you at <strong className="font-medium text-pub-text">{f.contactEmail}</strong>.
         </p>
+        <ol data-pop className="mx-auto mt-6 max-w-sm space-y-2 text-left text-body-sm text-pub-text-2">
+          <li>1. A person reads your brief.</li>
+          <li>2. We reply with questions or a first idea of scope.</li>
+          <li>3. If it fits, you get a quote and a contract to read before any work starts.</li>
+        </ol>
+        <a data-pop href="/register" className="mt-6 inline-flex min-h-[44px] cursor-pointer items-center rounded-full bg-pub-action px-6 text-label font-semibold text-pub-on-action transition-transform duration-150 hover:-translate-y-0.5 active:scale-95">Create an account to follow it</a>
       </div>
     );
   }
@@ -169,9 +177,22 @@ export function IntakeForm({ initialBrief = "" }: { initialBrief?: string }) {
         <input id="title" name="title" className={inputCls} value={f.title} onChange={set("title")} onBlur={blur("title")} aria-invalid={!!err("title")} aria-describedby={err("title") ? "title-error" : undefined} />
       </Field>
       <Field id="description" label="What do you want to build?" error={err("description")} hint="What it does, who uses it, and anything you already have.">
-        <textarea id="description" name="description" rows={5} maxLength={5000} className={`${inputCls} resize-y`} value={f.description} onChange={set("description")} onBlur={blur("description")} aria-invalid={!!err("description")} aria-describedby={err("description") ? "description-error" : "description-hint"} />
+        <div className="mb-2 flex flex-wrap gap-2" aria-label="Quick starters">
+          {STARTERS.map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => { setF((p) => ({ ...p, description: p.description.trim() ? `${p.description.trim()} ${t}` : t })); document.getElementById("description")?.focus(); }}
+              className="min-h-[44px] cursor-pointer rounded-full border border-pub-border-strong px-4 text-caption font-medium text-pub-text-2 transition-[transform,border-color,color] duration-150 hover:border-pub-accent hover:text-pub-text active:scale-95"
+            >
+              + {t.replace(/\s?$/, "").replace(/:$/, "")}
+            </button>
+          ))}
+        </div>
+        <textarea id="description" name="description" rows={5} placeholder="For example: we sell fabric and want customers to see stock and order online." maxLength={5000} className={`${inputCls} resize-y`} value={f.description} onChange={set("description")} onBlur={blur("description")} aria-invalid={!!err("description")} aria-describedby={err("description") ? "description-error" : "description-hint"} />
+        <p aria-hidden="true" className="mt-1 text-right text-caption tabular-nums text-pub-text-3">{f.description.trim().length < 20 ? `${20 - f.description.trim().length} more characters to go` : "That's plenty to start with"}</p>
       </Field>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 grid-cols-1">
         <Field id="commercialModel" label="How would you like to work?">
           <select id="commercialModel" className={inputCls} value={f.commercialModel} onChange={set("commercialModel")}>
             {COMMERCIAL.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -197,8 +218,8 @@ export function IntakeForm({ initialBrief = "" }: { initialBrief?: string }) {
       <div className="border-t border-pub-border pt-6">
         <div className="flex flex-col items-start gap-4">
           <SlideCommit
-            trackColor="#5CE3FC"
-            handleColor="#0B0E17"
+            trackColor="#F26B45"
+            handleColor="#16161A"
             label="Slide to send request"
             doneLabel="Request sent"
             errorLabel="Couldn't send. Try again."

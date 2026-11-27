@@ -8,7 +8,7 @@ export type ServiceStatus = "available" | "company_capability" | "coming_soon";
 export const SERVICE_STATUS_META: Record<ServiceStatus, { label: string; blurb: string }> = {
   available: { label: "Available now", blurb: "Delivered by our team today." },
   company_capability: { label: "Company capability", blurb: "Delivered through the Dalolx company; scoped case by case." },
-  coming_soon: { label: "Coming soon", blurb: "On the roadmap — not yet accepting projects." },
+  coming_soon: { label: "Coming soon", blurb: "On the roadmap, not taking projects yet." },
 };
 
 export function isServiceStatus(value: unknown): value is ServiceStatus {

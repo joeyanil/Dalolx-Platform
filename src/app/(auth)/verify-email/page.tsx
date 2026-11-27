@@ -1,12 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
+import { MailCheck, MailOpen } from "lucide-react";
 import Link from "next/link";
-import { Card } from "@/components/foundations/Card";
-import { MailCheck } from "lucide-react";
+import { AuthCard } from "@/components/auth/AuthKit";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser-client";
 
+type Status = "pending" | "verified" | "checking" | "confirmed-signin";
+
+const buttonClass =
+  "inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-pub-action px-6 text-body font-semibold text-pub-on-action transition-colors hover:bg-pub-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-pub-accent";
+
 export default function VerifyEmailPage() {
-  const [status, setStatus] = useState<"pending" | "verified" | "checking" | "confirmed-signin">("checking");
+  const [status, setStatus] = useState<Status>("checking");
 
   useEffect(() => {
     // The confirmation link redirects here carrying either a PKCE `?code=` or `#access_token=` fragment. Only the BROWSER client
@@ -31,36 +36,38 @@ export default function VerifyEmailPage() {
     })();
   }, []);
 
+  if (status === "verified") {
+    return (
+      <AuthCard title="Email verified" lead="You're all set.">
+        <MailCheck className="mb-6 h-8 w-8 text-pub-success" aria-hidden="true" />
+        <Link href="/dashboard" className={buttonClass}>Go to your dashboard</Link>
+      </AuthCard>
+    );
+  }
+
+  if (status === "confirmed-signin") {
+    return (
+      <AuthCard title="Email confirmed" lead="Your email is confirmed. Sign in to continue.">
+        <MailCheck className="mb-6 h-8 w-8 text-pub-success" aria-hidden="true" />
+        <Link href="/login" className={buttonClass}>Sign in</Link>
+      </AuthCard>
+    );
+  }
+
   return (
-    <Card className="text-center">
-      <MailCheck className="mx-auto h-6 w-6 text-text-tertiary" aria-hidden="true" />
-      {status === "verified" ? (
-        <>
-          <h1 className="mt-4 text-h3 font-semibold text-text-primary dark:text-text-primary-dark">Email verified</h1>
-          <p className="mt-2 text-body-sm text-text-secondary dark:text-text-secondary-dark">You&apos;re all set.</p>
-          <Link href="/dashboard" className="mt-6 inline-block text-body-sm font-medium text-accent-text dark:text-accent-text-dark">
-            Go to your dashboard
-          </Link>
-        </>
-      ) : status === "confirmed-signin" ? (
-        <>
-          <h1 className="mt-4 text-h3 font-semibold text-text-primary dark:text-text-primary-dark">Email confirmed</h1>
-          <p className="mt-2 text-body-sm text-text-secondary dark:text-text-secondary-dark">Your email is confirmed. Sign in to continue.</p>
-          <Link href="/login" className="mt-6 inline-block text-body-sm font-medium text-accent-text dark:text-accent-text-dark">
-            Sign in
-          </Link>
-        </>
-      ) : (
-        <>
-          <h1 className="mt-4 text-h3 font-semibold text-text-primary dark:text-text-primary-dark">Check your email</h1>
-          <p className="mt-2 text-body-sm text-text-secondary dark:text-text-secondary-dark">
-            We sent a confirmation link. Click it to activate your account, then come back here.
-          </p>
-          <p className="mt-4 rounded-md border border-border-subtle bg-background px-3 py-2 text-body-sm text-text-secondary dark:border-border-subtle-dark dark:bg-background-dark dark:text-text-secondary-dark">
-            Can&apos;t find it? Check your <strong>spam or junk</strong> folder, and mark the email as &ldquo;Not spam&rdquo; so future messages reach your inbox.
-          </p>
-        </>
-      )}
-    </Card>
+    <AuthCard title="Check your email" lead="We sent a confirmation link. Open it to activate your account, then come back here.">
+      <MailOpen className="mb-4 h-8 w-8 text-pub-accent" aria-hidden="true" />
+      <p className="rounded-xl border border-pub-border-strong bg-pub-surface/60 px-4 py-3 text-body-sm text-pub-text-2">
+        Can&apos;t find it? Check your <strong className="text-pub-text">spam or junk</strong> folder, and mark the email as &ldquo;Not spam&rdquo; so future messages reach your inbox.
+      </p>
+      <p className="mt-6 text-body-sm text-pub-text-2">
+        Already confirmed?{" "}
+        <Link href="/login" className="font-semibold text-pub-accent-text underline underline-offset-4">Sign in</Link>
+        {" · "}
+        Wrong address?{" "}
+        <Link href="/register" className="font-semibold text-pub-accent-text underline underline-offset-4">Start again</Link>
+      </p>
+      {status === "checking" && <span className="sr-only" role="status">Checking your email status</span>}
+    </AuthCard>
   );
 }

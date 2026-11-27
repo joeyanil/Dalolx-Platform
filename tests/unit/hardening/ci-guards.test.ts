@@ -211,8 +211,10 @@ describe("no decorative settings (Phase 11)", () => {
 
 describe("legal acceptance wiring (Master Spec §15.2)", () => {
   it("every signed-in shell (client, team, owner) renders the acceptance gate", () => {
+    // The gate is rendered once, by the shared DashboardShell; each layout must hand its page to that shell (never render a frame of its own).
+    expect(read("src/components/dashboard/shell/DashboardShell.tsx")).toMatch(/<LegalGate userId=\{user\.id\} \/>/);
     for (const f of ["src/app/(client)/dashboard/layout.tsx", "src/app/(team)/team/layout.tsx", "src/app/(owner)/owner/layout.tsx"]) {
-      expect(read(f), f).toMatch(/<LegalGate userId=\{ctx\.id\} \/>/);
+      expect(read(f), f).toMatch(/<DashboardShell\b/);
     }
   });
 

@@ -45,7 +45,7 @@ describe("client /dashboard/projects (list)", () => {
     const { default: Page } = await import("@/app/(client)/dashboard/projects/page");
     await renderPage(Page);
     expect(screen.getByRole("link", { name: /Brand site/ })).toHaveAttribute("href", "/dashboard/projects/p1");
-    expect(screen.getByText("quote sent")).toBeInTheDocument();
+    expect(screen.getByText("Quote ready")).toBeInTheDocument();
     expect(screen.getByText(/quote is ready/i)).toBeInTheDocument();
   });
   it("throws (→ error.tsx retry) on a failed query instead of showing a false empty state", async () => {
@@ -193,13 +193,14 @@ describe("team /team/projects (list + filters)", () => {
     const eqs = fake.calls.filter((c) => c.table === "projects" && c.method === "eq").map((c) => c.args);
     expect(eqs).toContainEqual(["status", "in_progress"]);
     expect(eqs).toContainEqual(["organization_id", "o1"]);
-    expect(screen.getByText("No projects match")).toBeInTheDocument();
+    expect(screen.getByText("Nothing matches those filters")).toBeInTheDocument();
   });
   it("preserves the client filter when switching status chips", async () => {
     use({ projects: { data: [] }, organizations: { data: [{ id: "o1", name: "Acme" }] } });
     const { default: Page } = await import("@/app/(team)/team/projects/page");
     await renderPage(Page, { searchParams: Promise.resolve({ client: "o1" }) });
-    expect(screen.getByRole("link", { name: "Completed" })).toHaveAttribute("href", "/team/projects?status=completed&client=o1");
+    // the chip also carries the number of projects in that stage, so match the name by its start
+    expect(screen.getByRole("link", { name: /^Completed/ })).toHaveAttribute("href", "/team/projects?status=completed&client=o1");
   });
 });
 

@@ -12,7 +12,7 @@ import { z } from "zod";
 // transaction, which published payment/refund/scope/IP terms applied to this project — migration 0048) — Invariant 10's stale-view protection,
 // enforced inside fn_accept_contract (migration 0020), not trusted from a
 // client-side "yes I accept" click alone.
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       { test: /client organization/i, status: 403, message: "forbidden" },
       { test: /not found/i, status: 404, message: "contract version not found" },
       { test: /already accepted/i, status: 409, message: "this contract has already been accepted" },
-      { test: /stale contract view/i, status: 409, message: "the contract has changed since you last viewed it — please review the latest version" },
+      { test: /stale contract view/i, status: 409, message: "This contract changed since you last opened it. Please read the latest version." },
     ]);
     return NextResponse.json({ error: safe.error }, { status: safe.status });
   }

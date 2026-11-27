@@ -48,7 +48,7 @@ export function ChangeRequestForm({ projectId }: { projectId: string }) {
         }
       >
         <div className="flex flex-col gap-2">
-          <label htmlFor="change-request-description" className="text-label font-medium text-text-primary dark:text-text-primary-dark">
+          <label htmlFor="change-request-description" className="text-label font-medium text-dash-text">
             What would you like changed?
           </label>
           <textarea
@@ -57,9 +57,9 @@ export function ChangeRequestForm({ projectId }: { projectId: string }) {
             onChange={(e) => setDescription(e.target.value)}
             rows={4}
             autoFocus
-            className="rounded-md border border-border-subtle bg-surface px-3 py-2 text-body-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark"
+            className="rounded-md border border-dash-line bg-dash-card px-3 py-2 text-body-sm text-dash-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent "
           />
-          {error && <p role="alert" className="text-caption text-error">{error}</p>}
+          {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
         </div>
       </Dialog>
     </>

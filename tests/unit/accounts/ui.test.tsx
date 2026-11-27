@@ -42,7 +42,7 @@ describe("ClientOrganizationList (server component)", () => {
   });
   it("shows counts and an unverified email; user text is escaped", () => {
     const html = renderToString(<ClientOrganizationList canManage={false} organizations={[org([user({ name: "<img src=x onerror=1>", emailVerified: false })])]} />);
-    expect(html).toContain("1 project · 1 user");
+    expect(html).toContain("1 project, 1 person");
     expect(html).toContain("Email not verified");
     expect(html).not.toContain("<img src=x");
   });

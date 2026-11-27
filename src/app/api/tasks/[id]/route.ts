@@ -26,7 +26,7 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
   const status = taskStatusSchema.safeParse(body);
   const fields = taskFieldsSchema.safeParse(body);
   // A malformed body is a 400 for everyone, before any role check decides between the two kinds of change.
-  if (!status.success && !fields.success) return NextResponse.json({ error: "send a status, or a title (2–140 characters), assignee or due date" }, { status: 400 });
+  if (!status.success && !fields.success) return NextResponse.json({ error: "send a status, or a title (2-140 characters), assignee or due date" }, { status: 400 });
 
   if (status.success) {
     if (!(await isTeamActor(supabase))) return NextResponse.json({ error: "forbidden" }, { status: 403 });

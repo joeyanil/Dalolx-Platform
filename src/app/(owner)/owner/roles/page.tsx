@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/server/supabase/admin-client";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { StatusBadge } from "@/components/foundations/StatusBadge";
+import { SectionHeader } from "@/components/dashboard/ui/SectionHeader";
 import { Card } from "@/components/foundations/Card";
 
 // Read-only for now. Granting a role — especially a founder-tier one — goes
@@ -28,39 +29,45 @@ export default async function OwnerRolesPage() {
     permissionsByRole.set(role.key, list);
   }
 
+  const initials = (n: string) => ((n.split(/\s+/)[0]?.[0] ?? "") + (n.split(/\s+/)[1]?.[0] ?? "")).toUpperCase() || "?";
+
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Roles" description="Read-only view — role grants/revokes are handled outside the dashboard for now." />
+      <PageHeader title="Roles" description="Who can do what. This page only shows it. To change someone's role, a founder does it from the Team page." />
 
-      <div>
-        <h2 className="mb-4 text-h4 font-medium text-text-primary dark:text-text-primary-dark">Permissions by role</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <section>
+        <SectionHeader title="Permissions by role" hint="What each role is allowed to do" />
+        <div className="clay-stagger grid gap-4 sm:grid-cols-2">
           {[...permissionsByRole.entries()].map(([roleKey, perms]) => (
             <Card key={roleKey}>
-              <p className="mb-2 font-medium text-text-primary dark:text-text-primary-dark">{roleKey}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {perms.map((p) => <StatusBadge key={p} label={p} tone="neutral" />)}
-              </div>
+              <p className="mb-3 font-semibold text-dash-text">{roleKey.replace(/_/g, " ")}</p>
+              <ul className="flex flex-wrap gap-1.5" aria-label={`Permissions of ${roleKey}`}>
+                {perms.map((p) => <li key={p}><StatusBadge label={p.replace(/_/g, " ")} tone="neutral" /></li>)}
+              </ul>
             </Card>
           ))}
         </div>
-      </div>
+      </section>
 
-      <div>
-        <h2 className="mb-4 text-h4 font-medium text-text-primary dark:text-text-primary-dark">Assignments</h2>
-        <div className="divide-y divide-border-subtle border-t border-border-subtle dark:divide-border-subtle-dark dark:border-border-subtle-dark">
+      <section>
+        <SectionHeader title="Assignments" hint={`${(userRoles ?? []).length} role assignments`} />
+        <ul className="clay divide-y divide-dash-line/60">
           {(userRoles ?? []).map((ur, i) => {
             const role = Array.isArray(ur.roles) ? ur.roles[0] : ur.roles;
             const profile = Array.isArray(ur.profiles) ? ur.profiles[0] : ur.profiles;
+            const name = profile?.display_name || profile?.full_name || "Unnamed";
             return (
-              <div key={`${ur.user_id}-${role?.key}-${i}`} className="flex items-center justify-between py-3">
-                <p className="text-body text-text-primary dark:text-text-primary-dark">{profile?.display_name || profile?.full_name || "Unnamed"}</p>
+              <li key={`${ur.user_id}-${role?.key}-${i}`} className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
+                <span className="flex min-w-0 items-center gap-3">
+                  <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-dash-soft text-body-sm font-bold text-dash-text-2">{initials(name)}</span>
+                  <span className="truncate text-body text-dash-text">{name}</span>
+                </span>
                 <StatusBadge label={role?.label ?? "Unknown"} tone="neutral" />
-              </div>
+              </li>
             );
           })}
-        </div>
-      </div>
+        </ul>
+      </section>
     </div>
   );
 }

@@ -33,14 +33,14 @@ export function ReactionPicker({ onPick, align = "left" }: ReactionPickerProps) 
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Add reaction"
-        className="flex h-6 w-6 items-center justify-center rounded-full text-text-tertiary hover:bg-background hover:text-text-primary dark:hover:bg-surface-dark-raised dark:hover:text-text-primary-dark"
+        className="flex h-6 w-6 items-center justify-center rounded-full text-dash-text-3 hover:bg-dash-soft hover:text-dash-text"
       >
         <SmilePlus className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
       {open && (
         <div
           className={cn(
-            "absolute top-7 z-20 flex gap-0.5 rounded-full border border-border-subtle bg-surface p-1 shadow-md dark:border-border-subtle-dark dark:bg-surface-dark",
+            "absolute top-7 z-20 flex gap-0.5 rounded-full border border-dash-line bg-dash-card p-1 shadow-md ",
             align === "right" ? "right-0" : "left-0"
           )}
         >
@@ -49,7 +49,7 @@ export function ReactionPicker({ onPick, align = "left" }: ReactionPickerProps) 
               key={emoji}
               type="button"
               onClick={() => { onPick(emoji); setOpen(false); }}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-body hover:bg-background dark:hover:bg-surface-dark-raised"
+              className="flex h-7 w-7 items-center justify-center rounded-full text-body hover:bg-dash-soft"
               aria-label={`React with ${emoji}`}
             >
               {emoji}
@@ -87,8 +87,8 @@ export function ReactionsBar({ reactions, currentUserId, onToggle }: ReactionsBa
             className={cn(
               "flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-caption",
               reactedByMe
-                ? "border-accent/40 bg-accent/10 text-accent-text dark:border-accent-dark/40 dark:bg-accent-dark/10 dark:text-accent-text-dark"
-                : "border-border-subtle bg-surface text-text-secondary dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-secondary-dark"
+                ? "border-dash-accent/40 bg-dash-accent/10 text-dash-accent dark:border-accent-dark/40 dark:bg-accent-dark/10 "
+                : "border-dash-line bg-dash-card text-dash-text-2"
             )}
             aria-label={`${emoji} reaction, ${userIds.length} ${userIds.length === 1 ? "person" : "people"}${reactedByMe ? ", including you" : ""}`}
           >

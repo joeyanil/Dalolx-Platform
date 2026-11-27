@@ -41,6 +41,6 @@ export async function writeAuditEvent(event: AuditEventInput): Promise<void> {
     // must not itself block the underlying action from completing. Route
     // handlers that consider the audit trail load-bearing for their specific
     // action (rare) can catch and handle differently.
-    console.error("AUDIT WRITE FAILED — investigate immediately", event.action, error);
+    console.error("AUDIT WRITE FAILED, investigate immediately", event.action, error);
   }
 }

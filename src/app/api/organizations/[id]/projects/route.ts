@@ -7,7 +7,7 @@ import { notifyProjectSubmitted } from "@/server/notifications/domain-events";
 import { createAdditionalProjectSchema } from "@/validation/projects";
 import { z } from "zod";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 /**
  * POST /api/organizations/:id/projects — an already-onboarded client

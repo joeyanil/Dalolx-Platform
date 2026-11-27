@@ -8,7 +8,7 @@ import { validateCompletedObject } from "@/domain/files/complete-validation";
 import type { FileCategory } from "@/domain/files/categories";
 import { z } from "zod";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 // 07_FILE_STORAGE_SPEC.md §1 step 4-6: independently verifies the object
 // actually landed in R2 (HeadObject) and that its real size/content-type

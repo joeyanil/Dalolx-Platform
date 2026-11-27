@@ -5,7 +5,7 @@ import { notifyProjectConsultationScheduled } from "@/server/notifications/domai
 import { toSafeApiError } from "@/lib/safe-api-error";
 import { z } from "zod";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

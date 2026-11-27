@@ -37,7 +37,7 @@ describe("dashboard tokens (tailwind.config.ts)", () => {
   });
 });
 
-describe("public-site tokens (--pub-*) — always dark", () => {
+describe("public-site tokens (--pub-*) — light paper", () => {
   const css = readFileSync("src/app/globals.css", "utf8");
   const m = css.match(/\.public-site \{[^}]*--pub-bg[^}]*\}/)!;
   const t = Object.fromEntries([...m[0].matchAll(/--pub-([\w-]+):\s*([\d ]+);/g)].map((x) => [x[1]!, rgbToHex(x[2]!)]));

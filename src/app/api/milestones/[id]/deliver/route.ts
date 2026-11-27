@@ -7,13 +7,13 @@ import { grantFileAccessToOrganization } from "@/server/files/grant-access";
 import { toSafeApiError } from "@/lib/safe-api-error";
 import { z } from "zod";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 // Deliverable files + notes (07_FILE_STORAGE_SPEC.md milestone_deliverable
 // category) are optional at the schema level — some milestones (e.g. a
 // consulting-hours checkpoint) may have nothing to attach — but the fileIds
 // given, if any, are independently re-verified below rather than trusted.
 const bodySchema = z.object({
-  fileIds: z.array(z.string().uuid()).max(20).default([]),
+  fileIds: z.array(z.guid()).max(20).default([]),
   notes: z.string().max(4000).optional(),
 });
 

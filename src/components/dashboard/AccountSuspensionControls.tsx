@@ -6,7 +6,7 @@ import { Dialog } from "@/components/foundations/Dialog";
 
 export type AccountKind = "client" | "team";
 const base = (kind: AccountKind) => (kind === "client" ? "/api/clients" : "/api/team");
-const TEXT = "text-body-sm text-text-secondary dark:text-text-secondary-dark";
+const TEXT = "text-body-sm text-dash-text-2";
 
 async function post(url: string, body?: object): Promise<string | null> {
   try {
@@ -59,16 +59,16 @@ export function SuspendAccountButton({ userId, name, kind }: { userId: string; n
             ? `This signs ${name} out everywhere and blocks future logins. Their projects, payments and files are not changed. You can reinstate the account at any time.`
             : `This signs ${name} out everywhere and blocks future logins. You can reinstate the account at any time.`}
         </p>
-        <label htmlFor={`suspend-reason-${userId}`} className="mt-3 block text-body-sm font-medium text-text-primary dark:text-text-primary-dark">Reason (optional, kept in the audit trail)</label>
+        <label htmlFor={`suspend-reason-${userId}`} className="mt-3 block text-body-sm font-medium text-dash-text">Reason (optional, kept in the audit trail)</label>
         <textarea
           id={`suspend-reason-${userId}`}
           rows={2}
           maxLength={500}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          className="mt-1 w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-body-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark"
+          className="mt-1 w-full rounded-md border border-dash-line bg-dash-card px-3 py-2 text-body-sm text-dash-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent "
         />
-        {error && <p role="alert" className="mt-2 text-caption text-error">{error}</p>}
+        {error && <p role="alert" className="mt-2 text-caption text-dash-crit">{error}</p>}
       </Dialog>
     </>
   );
@@ -106,7 +106,7 @@ export function ReinstateAccountButton({ userId, name, kind }: { userId: string;
         }
       >
         <p className={TEXT}>{name} will be able to log in again. Nothing else is changed.</p>
-        {error && <p role="alert" className="mt-2 text-caption text-error">{error}</p>}
+        {error && <p role="alert" className="mt-2 text-caption text-dash-crit">{error}</p>}
       </Dialog>
     </>
   );

@@ -58,7 +58,7 @@ export function MessageActionsMenu({ messageId, body, isOwn, align = "right", on
       // send success is implicit... a toast would be noise in a chat
       // context." A failure is rare enough (clipboard permission denied) and
       // low-stakes enough to warrant breaking that quiet posture with a toast.
-      toast.show("Couldn't copy — try selecting the text instead", "error");
+      toast.show("Couldn't copy that. Try selecting the text instead.", "error");
     }
     setOpen(false);
   }
@@ -84,14 +84,14 @@ export function MessageActionsMenu({ messageId, body, isOwn, align = "right", on
         onClick={() => setOpen((v) => !v)}
         aria-label="Message actions"
         aria-expanded={open}
-        className="flex h-6 w-6 items-center justify-center rounded-full text-text-tertiary hover:bg-background hover:text-text-primary dark:hover:bg-surface-dark-raised dark:hover:text-text-primary-dark"
+        className="flex h-6 w-6 items-center justify-center rounded-full text-dash-text-3 hover:bg-dash-soft hover:text-dash-text"
       >
         <MoreVertical className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
       {open && (
         <div
           className={cn(
-            "absolute top-7 z-20 w-44 overflow-hidden rounded-md border border-border-subtle bg-surface py-1 shadow-md dark:border-border-subtle-dark dark:bg-surface-dark",
+            "absolute top-7 z-20 w-44 overflow-hidden rounded-md border border-dash-line bg-dash-card py-1 shadow-md ",
             align === "right" ? "right-0" : "left-0"
           )}
         >
@@ -120,7 +120,7 @@ export function MessageActionsMenu({ messageId, body, isOwn, align = "right", on
           </>
         }
       >
-        <p className="text-body-sm text-text-secondary dark:text-text-secondary-dark">
+        <p className="text-body-sm text-dash-text-2">
           This removes the message for everyone in this conversation. It can&rsquo;t be undone.
         </p>
       </Dialog>
@@ -146,8 +146,8 @@ function MenuItem({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-2.5 px-3 py-2 text-left text-body-sm hover:bg-background dark:hover:bg-surface-dark-raised",
-        destructive ? "text-error" : "text-text-primary dark:text-text-primary-dark"
+        "flex w-full items-center gap-2.5 px-3 py-2 text-left text-body-sm hover:bg-dash-soft",
+        destructive ? "text-dash-crit" : "text-dash-text"
       )}
     >
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />

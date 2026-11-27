@@ -10,11 +10,11 @@ export function ServiceMarquee({ names }: { names: string[] }) {
   if (names.length === 0) return null;
   const text = `${names.join("  ·  ")}  ·  `;
   return (
-    <div className="overflow-hidden border-y border-white/10 bg-[#080A0F] py-6">
+    <div className="overflow-hidden border-y border-white/10 bg-[#0F0F12] py-6">
       <ScrollBasedVelocity
         text={text}
         default_velocity={2}
-        className="py-1 text-5xl font-black uppercase tracking-tight text-transparent [-webkit-text-stroke:1px_rgba(92,227,252,0.5)] md:text-7xl"
+        className="py-1 text-5xl font-black uppercase tracking-tight text-transparent [-webkit-text-stroke:1.5px_#F26B45] md:text-7xl"
       />
     </div>
   );

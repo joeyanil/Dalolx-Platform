@@ -58,28 +58,28 @@ export function SiteContentEditor({ contentKey, initialContent, published }: Pro
         onChange={(e) => setValue(e.target.value)}
         rows={10}
         className={cn(
-          "w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-body-sm text-text-primary transition-colors",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-          "dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark"
+          "w-full rounded-md border border-dash-line bg-dash-card px-3 py-2 text-body-sm text-dash-text transition-colors",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent",
+          ""
         )}
       />
-      <label className="flex w-fit items-center gap-2 text-body-sm text-text-secondary dark:text-text-secondary-dark">
-        <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} className="h-4 w-4 rounded border-border-strong" />
+      <label className="flex w-fit items-center gap-2 text-body-sm text-dash-text-2">
+        <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} className="h-4 w-4 rounded border-dash-line" />
         Publish this version immediately
       </label>
       {isLegal && publish && (
-        <label className="flex w-fit items-start gap-2 text-body-sm text-text-secondary dark:text-text-secondary-dark">
-          <input type="checkbox" checked={material} onChange={(e) => setMaterial(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-border-strong" />
+        <label className="flex w-fit items-start gap-2 text-body-sm text-dash-text-2">
+          <input type="checkbox" checked={material} onChange={(e) => setMaterial(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-dash-line" />
           <span>
             This is a <strong>material change</strong>: everyone who already accepted must accept again.
-            <span className="block text-caption text-text-tertiary">
+            <span className="block text-caption text-dash-text-3">
               Tick it for changes to rights or obligations (e.g. new refund rules). Leave it off for typos and wording fixes.
               Published versions can never be edited afterwards, only replaced by a new version.
             </span>
           </span>
         </label>
       )}
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
       <div className="flex gap-2">
         <Button size="sm" loading={saving} disabled={saving} onClick={save}>
           Save {publish ? "& publish" : "as draft"}

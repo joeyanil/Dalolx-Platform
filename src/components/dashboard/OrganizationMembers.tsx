@@ -6,7 +6,7 @@ import { ORG_ROLES } from "@/validation/organizations";
 
 const ROLE_LABEL: Record<string, string> = { org_admin: "Admin", project_contact: "Project contact", billing_contact: "Billing contact", technical_contact: "Technical contact" };
 const FIELD =
-  "rounded-md border border-border-subtle bg-surface px-3 py-2 text-body-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark";
+  "rounded-md border border-dash-line bg-dash-card px-3 py-2 text-body-sm text-dash-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent ";
 
 async function send(url: string, body: object, fallback: string): Promise<string | null> {
   try {
@@ -44,18 +44,18 @@ export function InviteMemberForm({ organizationId }: { organizationId: string })
     <form onSubmit={submit} className="flex max-w-xl flex-col gap-3" aria-label="Invite a co-worker">
       <div className="flex flex-wrap gap-2">
         <label className="flex min-w-[14rem] flex-1 flex-col gap-1">
-          <span className="text-body-sm font-medium text-text-primary dark:text-text-primary-dark">Co-worker&apos;s email</span>
+          <span className="text-body-sm font-medium text-dash-text">Co-worker&apos;s email</span>
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" className={FIELD} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-body-sm font-medium text-text-primary dark:text-text-primary-dark">Role</span>
+          <span className="text-body-sm font-medium text-dash-text">Role</span>
           <select value={orgRole} onChange={(e) => setOrgRole(e.target.value as typeof orgRole)} className={FIELD}>
             {ORG_ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
           </select>
         </label>
       </div>
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
-      {sent && <p role="status" className="text-caption text-text-secondary dark:text-text-secondary-dark">Invitation sent to {sent}. It expires in 7 days.</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
+      {sent && <p role="status" className="text-caption text-dash-text-2">Invitation sent to {sent}. It expires in 7 days.</p>}
       <div><Button type="submit" size="sm" loading={loading} disabled={loading || email.trim().length === 0}>Send invitation</Button></div>
     </form>
   );
@@ -86,7 +86,7 @@ export function MemberRoleSelect({ organizationId, memberId, current, name }: { 
       <select aria-label={`Role of ${name}`} value={value} disabled={loading} onChange={(e) => change(e.target.value)} className={FIELD}>
         {ORG_ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
       </select>
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
     </div>
   );
 }

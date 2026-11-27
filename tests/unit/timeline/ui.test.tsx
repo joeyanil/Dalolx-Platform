@@ -39,7 +39,7 @@ describe("ProjectTeamCard", () => {
   });
   it("nobody assigned yet: the friendly placeholder, no list", () => {
     const html = renderToString(<ProjectTeamCard members={[]} />);
-    expect(html).toContain("assigning your team");
+    expect(html).toContain("choosing your team");
     expect(html).not.toContain("<ul");
   });
   it("names are escaped", () => {

@@ -8,7 +8,7 @@ export function ExportCsvLink({ href }: { href: string }) {
   return (
     <a
       href={href}
-      className="inline-flex h-9 items-center gap-2 rounded-md border border-border-strong px-3 text-body-sm font-medium text-text-primary hover:bg-background dark:border-border-strong-dark dark:text-text-primary-dark dark:hover:bg-surface-dark-raised"
+      className="clay clay-press inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-5 text-body-sm font-semibold text-dash-text"
     >
       <Download className="h-4 w-4" aria-hidden="true" /> Export CSV
     </a>

@@ -14,58 +14,45 @@ export interface ConversationSummary {
 
 export function ConversationList({ conversations, basePath }: { conversations: ConversationSummary[]; basePath: string }) {
   return (
-    <div className="divide-y divide-border-subtle dark:divide-border-subtle-dark">
+    <ul className="clay divide-y divide-dash-line/60 p-2" aria-label="Conversations">
       {conversations.map((c) => (
-        <Link
-          key={c.id}
-          href={`${basePath}/${c.id}`}
-          className="flex items-center gap-3 px-2 py-3 transition-colors hover:bg-background dark:hover:bg-surface-dark-raised"
-        >
-          <div
-            className={cn(
-              "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-body-sm font-medium",
-              "bg-border-subtle text-text-secondary dark:bg-border-subtle-dark dark:text-text-secondary-dark"
-            )}
-            aria-hidden="true"
+        <li key={c.id}>
+          <Link
+            href={`${basePath}/${c.id}`}
+            className="flex min-h-[64px] items-center gap-3.5 rounded-2xl p-3 transition-colors hover:bg-dash-soft/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-dash-accent sm:p-4"
           >
-            {c.title.slice(0, 1).toUpperCase()}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-baseline justify-between gap-2">
-              <p className={cn("truncate text-body-sm", c.unreadCount > 0 ? "font-semibold text-text-primary dark:text-text-primary-dark" : "font-medium text-text-primary dark:text-text-primary-dark")}>
-                {c.title}
-              </p>
-              {c.lastMessage && (
-                <span className="shrink-0 text-caption text-text-tertiary">
-                  {new Date(c.lastMessage.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+            <span aria-hidden="true" className="clay-well grid h-11 w-11 shrink-0 place-items-center rounded-full text-body-sm font-bold text-dash-accent">
+              {c.title.slice(0, 1).toUpperCase()}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-baseline justify-between gap-2">
+                <span className={cn("truncate text-body-sm text-dash-text", c.unreadCount > 0 ? "font-bold" : "font-medium")}>
+                  {c.unreadCount > 0 && <span className="sr-only">{c.unreadCount} unread. </span>}{c.title}
                 </span>
-              )}
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <p className="truncate text-caption text-text-tertiary">
-                {c.subtitle ? `${c.subtitle} · ` : ""}{c.lastMessage?.body ?? "No messages yet"}
-              </p>
-              <div className="flex shrink-0 items-center gap-1.5">
-                {c.archivedAt && (
-                  <span className="rounded-full border border-border-subtle px-1.5 py-0.5 text-[10px] font-medium text-text-tertiary dark:border-border-subtle-dark">
-                    Archived
+                {c.lastMessage && (
+                  <span className="shrink-0 text-caption text-dash-text-3">
+                    {new Date(c.lastMessage.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                   </span>
                 )}
-                {!c.archivedAt && c.leftAt && (
-                  <span className="rounded-full border border-border-subtle px-1.5 py-0.5 text-[10px] font-medium text-text-tertiary dark:border-border-subtle-dark">
-                    Left
-                  </span>
-                )}
-                {c.unreadCount > 0 && (
-                  <span className="flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-background">
-                    {c.unreadCount > 9 ? "9+" : c.unreadCount}
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-        </Link>
+              </span>
+              <span className="mt-0.5 flex items-center justify-between gap-2">
+                <span className={cn("truncate text-caption", c.unreadCount > 0 ? "text-dash-text-2" : "text-dash-text-3")}>
+                  {c.subtitle ? `${c.subtitle} · ` : ""}{c.lastMessage?.body ?? "No messages yet"}
+                </span>
+                <span className="flex shrink-0 items-center gap-1.5">
+                  {c.archivedAt && <span className="rounded-full border border-dash-line px-2 py-0.5 text-caption font-medium text-dash-text-3">Archived</span>}
+                  {!c.archivedAt && c.leftAt && <span className="rounded-full border border-dash-line px-2 py-0.5 text-caption font-medium text-dash-text-3">Left</span>}
+                  {c.unreadCount > 0 && (
+                    <span aria-hidden="true" className="grid h-5 min-w-5 place-items-center rounded-full bg-dash-accent px-1.5 text-[11px] font-bold text-dash-accent-ink">
+                      {c.unreadCount > 9 ? "9+" : c.unreadCount}
+                    </span>
+                  )}
+                </span>
+              </span>
+            </span>
+          </Link>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

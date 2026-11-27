@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { COPY } from "@/content/copy";
 import { PageHero } from "@/components/marketing/PageHero";
+import { PrintButton } from "@/components/marketing/PrintButton";
 import { findLegalDoc, LEGAL_DOCS, toParagraphs } from "@/lib/public-content";
 import { getPublishedContent } from "@/server/public/content";
 
@@ -48,9 +49,12 @@ export default async function LegalDocPage({ params }: Params) {
         </Link>
         {published ? (
           <>
-            <p className="mt-4 text-caption text-pub-text-3">
-              Version {published.version} · published {new Date(published.publishedAt).toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric" })}
-            </p>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-caption text-pub-text-3">
+                Version {published.version} · published {new Date(published.publishedAt).toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric" })}
+              </p>
+              <PrintButton />
+            </div>
             <div className="mt-6 space-y-5">
               {toParagraphs(published.content).map((p, i) => (
                 <p key={i} className="whitespace-pre-line text-body leading-relaxed text-pub-text-2">{p}</p>
@@ -62,6 +66,14 @@ export default async function LegalDocPage({ params }: Params) {
             {COPY.legal.notPublished}
           </p>
         )}
+        <nav aria-label="Other legal documents" className="mt-14 border-t border-pub-border pt-8 print:hidden">
+          <h2 className="text-h4 font-semibold text-pub-text">Other documents</h2>
+          <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+            {LEGAL_DOCS.filter((d) => d.slug !== entry.slug).map((d) => (
+              <li key={d.slug}><Link href={`/legal/${d.slug}`} className="inline-flex min-h-[44px] items-center text-body-sm font-medium text-pub-text-2 hover:text-pub-accent-text hover:underline">{d.title}</Link></li>
+            ))}
+          </ul>
+        </nav>
       </article>
     </>
   );

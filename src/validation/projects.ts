@@ -16,7 +16,7 @@ export const createProjectRequestSchema = z.object({
 });
 
 export const assignMemberSchema = z.object({
-  userId: z.string().uuid(),
+  userId: z.guid(),
   roleOnProject: z.enum(["lead", "contributor"]),
 });
 

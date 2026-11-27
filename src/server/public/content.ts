@@ -33,7 +33,7 @@ export function mapPortfolioRow(r: PortfolioRow): PublicPortfolioProject {
   return { id: r.id, title: r.title, slug: r.slug, summary: r.summary, description: r.description, updatedAt: r.updated_at, media };
 }
 export interface PublicTestimonial { id: string; quote: string; authorName: string; authorTitle: string | null }
-export interface PublicTeamMember { id: string; name: string; title: string | null; bio: string | null; photo?: string; department?: string; icon?: "code" | "network" }
+export interface PublicTeamMember { id: string; name: string; title: string | null; bio: string | null; photo?: string; department?: string; leads?: string[]; icon?: "code" | "network" }
 
 function fail(scope: string, error: unknown): never[] {
   console.error(`[public-site] ${scope} failed`, error);
@@ -95,6 +95,11 @@ export async function getPortfolio(limit?: number): Promise<PublicPortfolioProje
   const { data, error } = await q;
   if (error) return fail("portfolio_projects", error);
   return ((data ?? []) as unknown as PortfolioRow[]).map(mapPortfolioRow);
+}
+
+/** Is there at least one public project? Drives whether "Work" earns a place in the main navigation. */
+export async function hasPublicWork(): Promise<boolean> {
+  return (await getPortfolio(1)).length > 0;
 }
 
 export async function getPortfolioBySlug(slug: string): Promise<PublicPortfolioProject | null> {

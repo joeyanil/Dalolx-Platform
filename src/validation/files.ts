@@ -9,10 +9,10 @@ export const requestUploadUrlSchema = z.object({
   category: categoryEnum,
   mimeType: z.string().min(1),
   sizeBytes: z.number().int().positive(),
-  organizationId: z.string().uuid().optional(),
-  projectId: z.string().uuid().optional(),
+  organizationId: z.guid().optional(),
+  projectId: z.guid().optional(),
 });
 
 export const completeUploadSchema = z.object({
-  fileId: z.string().uuid(),
+  fileId: z.guid(),
 });

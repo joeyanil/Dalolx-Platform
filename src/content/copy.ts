@@ -18,11 +18,11 @@ export const COPY = {
   },
 
   home: {
-    seoTitle: "Dalolx — software design & development",
+    seoTitle: "Dalolx | Software design & development",
     hero: {
       eyebrow: "Software design & development",
       /** Read aloud by screen readers after the big "Dalolx" wordmark (which is the page's h1). */
-      srSuffix: " — software design and development",
+      srSuffix: " - software design and development",
       statement: "We build the software your business runs on, and we stay in the room while it ships.",
       /** Followed by a rotating list of real service names, e.g. "We offer Web Development". */
       offerPrefix: "We offer ",
@@ -49,6 +49,44 @@ export const COPY = {
         { n: "03", title: "Build in milestones", description: "We deliver in stages. Messages, files and status stay in one place, and you can check them whenever you like." },
       ],
     },
+    /** The three small "what you hold at this step" notes shown with the steps on phones, with reduced motion, or without scripts. */
+    stepNotes: [
+      { kind: "Your brief", line: "What it does, who uses it, and anything you already have." },
+      { kind: "Quote and contract", line: "Price, scope and deliverables, agreed before work starts." },
+      { kind: "Milestone", line: "A stage you can review, ask changes on, or approve." },
+    ],
+    preview: {
+      heading: "See where your project stands.",
+      lead: "Once a contract is signed, your project gets its own page. Messages, files and milestones are all there, so you never have to ask for an update.",
+      points: ["Messages with the team", "Files and deliverables", "Milestone status"],
+      exampleLabel: "Example project",
+      exampleNote: "An illustration of the client dashboard, not a real client.",
+      exampleTitle: "Customer portal",
+      milestones: [
+        { name: "Brief and scope agreed", state: "Milestone approved", done: true },
+        { name: "Design review", state: "Milestone ready for your review", done: false },
+        { name: "First release", state: "Work in progress", done: false },
+      ],
+      message: { from: "Dalolx team", text: "The design files are ready for you to look at." },
+    },
+    status: {
+      heading: "Where each service stands.",
+      lead: "Some we deliver ourselves today, some run through the Dalolx company, and some are still on the way. Each one says which.",
+      emptyColumn: "Nothing here right now.",
+      browse: "See every service",
+    },
+    faq: {
+      heading: "Questions people ask first.",
+      items: [
+        { q: "Do I need an account to ask about a project?", a: "No. Send a brief from the contact page without signing up. An account is where you follow a project after that." },
+        { q: "What happens after I send a brief?", a: "A person reads it and replies. If it's a fit, you get a quote and a contract to review before any work starts." },
+        { q: "How do I pay?", a: "Each invoice shows the amount and the date. You pay outside the platform, upload your proof of payment, and we verify it. The status shows in your dashboard." },
+        { q: "How will I know where my project stands?", a: "Every project has its own page with milestones, files and messages in one place. You review each milestone and approve it or ask for changes." },
+        { q: "Can the scope change once we've started?", a: "Yes. You send a change request from your project page and the team answers there." },
+        { q: "Will you show my project on your site?", a: "Only if you agree. Nothing about your work appears publicly without your consent." },
+        { q: "Which services can I start today?", a: "The services page says it for each one: available now, through the Dalolx company, or coming soon." },
+      ],
+    },
     work: { heading: "Recent work", viewAll: "View all" },
   },
 
@@ -65,6 +103,11 @@ export const COPY = {
       title: "What we build, and where each service stands.",
       lead: "Some services are available now, some run through the company, some are coming soon. We say which, so you never have to guess.",
     },
+    glance: {
+      caption: "Every service and where it stands today",
+      serviceColumn: "Service",
+    },
+    securityNote: "Only on systems you own or are authorised to test, within a written scope.",
     empty: {
       heading: "Our catalogue is being prepared",
       body: "In the meantime, tell us what you need to build and we'll tell you honestly whether we're the right fit.",
@@ -96,6 +139,8 @@ export const COPY = {
     seoTitle: "Work",
     seoDescription: "Selected projects delivered by Dalolx, shown only with the client's agreement.",
     hero: { title: "Projects we've delivered.", lead: "Only work our clients have agreed can be shown appears here." },
+    // Shown instead while nothing has been approved: the page must not announce delivered projects it cannot show.
+    heroEmpty: { title: "Work, shown with permission.", lead: "A project goes on this page only after the client says yes." },
     empty: {
       heading: "Case studies are on their way",
       body: "We publish a project only once the client has agreed. Until then, we're happy to talk through relevant experience directly.",

@@ -52,6 +52,13 @@ const config: Config = {
         info: { DEFAULT: "#3B5FB5", dark: "#8FA6FF" },
         // Brand palette for decorative use (gradients, glows, illustrations). NEVER for body text.
         brand: { cyan: "#5CE3FC", blue: "#5A7BFF", violet: "#7B4DFF", magenta: "#EE48BB", obsidian: "#0B0E17", ice: "#F4F7FC" },
+        // Signed-in "clay" layer (values live in globals.css as .dash variables; light and dark).
+        dash: {
+          bg: "rgb(var(--d-bg) / <alpha-value>)", card: "rgb(var(--d-card) / <alpha-value>)", soft: "rgb(var(--d-soft) / <alpha-value>)", well: "rgb(var(--d-well) / <alpha-value>)",
+          text: "rgb(var(--d-text) / <alpha-value>)", "text-2": "rgb(var(--d-text-2) / <alpha-value>)", "text-3": "rgb(var(--d-text-3) / <alpha-value>)",
+          line: "rgb(var(--d-line) / <alpha-value>)", accent: "rgb(var(--d-accent) / <alpha-value>)", "accent-ink": "rgb(var(--d-accent-ink) / <alpha-value>)",
+          good: "rgb(var(--d-good) / <alpha-value>)", warn: "rgb(var(--d-warn) / <alpha-value>)", crit: "rgb(var(--d-crit) / <alpha-value>)",
+        },
         // Phase 10 — public-site theme tokens (values live in globals.css as .public-site variables).
         pub: {
           bg: "rgb(var(--pub-bg) / <alpha-value>)",

@@ -102,7 +102,7 @@ export function NavPillGroup({ items, className }: { items: NavItem[]; className
     <div
       ref={rootRef}
       className={cn(
-        "relative inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#121726]/70 p-1 backdrop-blur-md",
+        "relative inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#202024]/70 p-1 backdrop-blur-md",
         className,
       )}
     >
@@ -111,7 +111,7 @@ export function NavPillGroup({ items, className }: { items: NavItem[]; className
       <span
         ref={activeRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-1 left-0 rounded-full bg-gradient-to-b from-[#9BEEFE] to-[#5A7BFF] opacity-0 shadow-[0_2px_14px_rgba(92,227,252,0.35)]"
+        className="pointer-events-none absolute inset-y-1 left-0 rounded-full bg-[#F26B45] opacity-0 shadow-[0_2px_14px_rgba(242,107,69,0.35)]"
       />
       {items.map((item, i) => (
         <Link
@@ -120,8 +120,8 @@ export function NavPillGroup({ items, className }: { items: NavItem[]; className
           data-nav-link
           aria-current={i === activeIndex ? "page" : undefined}
           className={cn(
-            "relative z-10 inline-flex min-h-[40px] cursor-pointer items-center rounded-full px-4 text-sm font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CE3FC]",
-            i === activeIndex ? (indicatorReady ? "text-[#0B0E17]" : "text-[#9BEEFE]") : "text-[#C9D1E2] hover:text-white",
+            "relative z-10 inline-flex min-h-[40px] cursor-pointer items-center rounded-full px-4 text-sm font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F26B45]",
+            i === activeIndex ? (indicatorReady ? "text-[#16161A]" : "text-[#FFC4B0]") : "text-[#D5D3CC] hover:text-white",
           )}
         >
           {item.label}

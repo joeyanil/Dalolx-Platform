@@ -9,7 +9,7 @@ import { notifyOwnershipTransferred } from "@/server/notifications/domain-events
 import { recordSecurityEvent } from "@/server/audit/security-event";
 import { getClientIp } from "@/server/rate-limit/client-ip";
 
-const transferBodySchema = z.object({ newOwnerUserId: z.string().uuid() });
+const transferBodySchema = z.object({ newOwnerUserId: z.guid() });
 
 /**
  * THE SOLE SITE IN THE CODEBASE THAT QUERIES `system_owners` (Invariant 1).

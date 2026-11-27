@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { createServerSupabaseClient } from "@/server/supabase/server-client";
 import { PageHeader } from "@/components/dashboard/PageHeader";
-import { Card } from "@/components/foundations/Card";
 import { SupportRequestForm } from "@/components/dashboard/SupportRequestForm";
 import { SupportRequestList, type ClientSupportRow } from "@/components/dashboard/SupportRequestList";
 
-const LINK = "font-medium text-accent-text underline underline-offset-2 dark:text-accent-text-dark";
+const LINK = "font-medium text-dash-accent underline underline-offset-2 ";
 
 export default async function ClientSupportPage() {
   const supabase = await createServerSupabaseClient();
@@ -17,18 +16,20 @@ export default async function ClientSupportPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Support" />
-      <Card>
-        <p className="text-body text-text-secondary dark:text-text-secondary-dark">
-          Need help with a project, a payment or your account? Send us a request and we will reply here. For a quick question about your work, you can also message your project team from{" "}
-          <Link href="/dashboard/messages" className={LINK}>Messages</Link>.
-        </p>
-        <div className="mt-4"><SupportRequestForm projects={(projects ?? []).map((p) => ({ id: p.id as string, title: p.title as string }))} /></div>
-      </Card>
-      <Card>
-        <h2 className="mb-2 text-h4 font-medium text-text-primary dark:text-text-primary-dark">Your requests</h2>
-        <SupportRequestList rows={(requests ?? []) as unknown as ClientSupportRow[]} />
-      </Card>
+      <PageHeader title="Support" description="Ask about a project, a payment or your account. Our answer appears here, and you get a notification when it does." />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <section aria-labelledby="new-request" className="clay min-w-0 p-5 sm:p-6">
+          <h2 id="new-request" className="text-h4 font-semibold text-dash-text">Send a request</h2>
+          <p className="mt-1 text-body-sm text-dash-text-2">
+            For a quick question about your work, you can also message your project team from <Link href="/dashboard/messages" className={LINK}>Messages</Link>.
+          </p>
+          <div className="mt-5"><SupportRequestForm projects={(projects ?? []).map((p) => ({ id: p.id as string, title: p.title as string }))} /></div>
+        </section>
+        <section aria-labelledby="your-requests" className="clay min-w-0 p-5 sm:p-6">
+          <h2 id="your-requests" className="mb-3 text-h4 font-semibold text-dash-text">Your requests</h2>
+          <SupportRequestList rows={(requests ?? []) as unknown as ClientSupportRow[]} />
+        </section>
+      </div>
     </div>
   );
 }

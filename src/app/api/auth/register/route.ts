@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
     // body shape, or timing-relevant branch. The specific reason (duplicate
     // email vs. some other signUp rejection) is server-side-only, in the
     // console log, never in what the caller gets back.
-    console.error("registration signUp errored — responding with the generic success shape regardless (anti-enumeration)", error.message);
+    console.error("registration signUp errored, responding with the generic success shape regardless (anti-enumeration)", error.message);
     return genericSuccessResponse();
   }
 
@@ -100,10 +100,12 @@ export async function POST(request: NextRequest) {
   // yet from this server-side context (no session cookie set on this
   // request — signUp() doesn't imply a logged-in session until email
   // verification, depending on the project's confirmation setting).
-  const { error: profileError } = await admin.from("profiles").insert({
+  // A trigger (migration 0064) already created the profile with a name derived from the signUp metadata; upsert so the name the person
+  // typed always wins and a duplicate-key error can never be mistaken for a failure.
+  const { error: profileError } = await admin.from("profiles").upsert({
     id: userId,
     full_name: fullName,
-  });
+  }, { onConflict: "id" });
   if (profileError) {
     // Do not fail the whole registration over a profile-row write hiccup —
     // log it as a SAFE LOG concern for investigation, per the safe-error

@@ -17,11 +17,21 @@ export interface Founder {
   photo?: string;
   /** Area of the business the founder runs, shown under the title, e.g. "Technology & Engineering". */
   department?: string;
+  /** Short list of the areas this founder is responsible for, shown as tags. Keep the same count for both founders. */
+  leads?: string[];
   /** Small icon beside the department. */
   icon?: "code" | "network";
 }
 
 export const FOUNDERS: Founder[] = [
-  { name: "J·A", title: "CTO", department: "Technology & Engineering", icon: "code" },
-  { name: "A·G", title: "COO", department: "Business & Operations", icon: "network" },
+  {
+    name: "J·A", title: "CTO", department: "Technology & Engineering", icon: "code",
+    bio: "Leads technology and engineering: system architecture, software development and technical delivery.",
+    leads: ["Technology", "Software engineering", "System architecture", "Development", "Technical delivery"],
+  },
+  {
+    name: "A·G", title: "COO", department: "Business & Operations", icon: "network",
+    bio: "Runs operations and business development: finding clients, financial support, administration and coordination.",
+    leads: ["Operations", "Business development", "Finding clients", "Financial support", "Administration and coordination"],
+  },
 ];

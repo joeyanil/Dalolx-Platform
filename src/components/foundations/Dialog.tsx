@@ -48,25 +48,19 @@ export function Dialog({ open, onClose, title, children, footer, destructive }: 
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => { if (e.target === ref.current) onClose(); }}
       aria-labelledby="dialog-title"
-      className={cn(
-        "m-auto rounded-lg border border-border-subtle bg-surface p-0 backdrop:bg-black/40",
-        "dark:border-border-subtle-dark dark:bg-surface-dark",
-        "w-[min(480px,calc(100vw-2rem))]"
-      )}
-      style={{
-        transition: reduced ? "none" : "opacity 200ms cubic-bezier(0.2,0,0,1), transform 200ms cubic-bezier(0.2,0,0,1)",
-      }}
+      // The transition is a class, not a style attribute: the site's content policy blocks style attributes in server HTML.
+      className={cn("clay clay-float m-auto w-[min(520px,calc(100vw-2rem))] overflow-hidden p-0 text-dash-text backdrop:bg-black/55 backdrop:backdrop-blur-sm", reduced ? "transition-none" : "transition-[opacity,transform] duration-200 ease-out")}
     >
-      <div className="flex items-center justify-between border-b border-border-subtle px-5 py-4 dark:border-border-subtle-dark">
-        <h2 id="dialog-title" className={cn("text-h4-sm font-semibold", destructive ? "text-error" : "text-text-primary dark:text-text-primary-dark")}>
+      <div className="flex items-center justify-between px-6 pt-5">
+        <h2 id="dialog-title" className={cn("text-h4 font-bold", destructive ? "text-dash-crit" : "text-dash-text")}>
           {title}
         </h2>
-        <button onClick={onClose} aria-label="Close dialog" className="text-text-tertiary hover:text-text-primary">
-          <X className="h-4 w-4" />
+        <button onClick={onClose} aria-label="Close dialog" className="clay clay-press inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-dash-text-2 hover:text-dash-text">
+          <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
-      <div className="px-5 py-4">{children}</div>
-      {footer && <div className="flex justify-end gap-2 border-t border-border-subtle px-5 py-4 dark:border-border-subtle-dark">{footer}</div>}
+      <div className="px-6 py-4 text-body-sm text-dash-text-2">{children}</div>
+      {footer && <div className="flex justify-end gap-3 px-6 pb-6 pt-2">{footer}</div>}
     </dialog>
   );
 }

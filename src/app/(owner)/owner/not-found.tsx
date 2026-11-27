@@ -12,7 +12,7 @@ export default function OwnerNotFound() {
         action={
           <Link
             href="/owner"
-            className="inline-flex h-9 items-center rounded-md bg-action px-4 text-body-sm font-medium text-background hover:bg-action-hover dark:bg-action-dark dark:text-action-active dark:hover:bg-action-dark-hover"
+            className="inline-flex h-9 items-center rounded-md bg-dash-accent px-4 text-body-sm font-medium text-dash-accent-ink hover:bg-dash-accent"
           >
             Back to overview
           </Link>

@@ -47,10 +47,10 @@ export function AddSiteContentKeyForm() {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-dashed border-border-subtle p-4 dark:border-border-subtle-dark">
+    <div className="flex flex-col gap-3 rounded-lg border border-dashed border-dash-line p-4 ">
       <Input
         label="Key"
-        hint="lowercase letters, numbers, underscores — e.g. about_page_intro"
+        hint="lowercase letters, numbers and underscores, like about_page_intro"
         value={key}
         onChange={(e) => setKey(e.target.value)}
         placeholder="about_page_intro"
@@ -61,12 +61,12 @@ export function AddSiteContentKeyForm() {
         rows={6}
         placeholder="Content…"
         className={cn(
-          "w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-body-sm text-text-primary transition-colors",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-          "dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark"
+          "w-full rounded-md border border-dash-line bg-dash-card px-3 py-2 text-body-sm text-dash-text transition-colors",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent",
+          ""
         )}
       />
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
       <div className="flex gap-2">
         <Button size="sm" loading={saving} disabled={saving || !key || !value} onClick={create}>
           Create as draft

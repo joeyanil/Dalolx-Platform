@@ -34,7 +34,7 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
 
   if (!portfolioMediaIdsSchema.safeParse(ids).success) return NextResponse.json({ error: "invalid id" }, { status: 400 });
   const parsed = updateMediaSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "send either a direction (up/down) or alt text (1–160 characters)" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "send either a direction (up/down) or alt text (1-160 characters)" }, { status: 400 });
   if (!(await mediaBelongsTo(admin, ids.id, ids.mediaId))) return NextResponse.json({ error: "image not found" }, { status: 404 });
 
   if ("direction" in parsed.data) {

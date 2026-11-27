@@ -14,10 +14,15 @@ export default async function ClientSettingsPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Profile & settings" />
-      <AccountSections loginNext="/dashboard/settings" allowDeletion={true} />
-      <OrganizationMembersPanel organizations={organizations} />
-      <SettingsForm />
+      <PageHeader title="Profile & settings" description="Your details, your company and how we reach you. Changes save as soon as you confirm them." />
+      <nav aria-label="On this page" className="clay-well -mt-2 flex w-fit max-w-full flex-wrap gap-1 p-1.5">
+        {[["account", "Account"], ["organization", "Organization"], ["preferences", "Notifications"]].map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full px-4 text-body-sm font-semibold text-dash-text-2 transition-colors hover:text-dash-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-dash-accent">{label}</a>
+        ))}
+      </nav>
+      <div id="account" className="scroll-mt-24"><AccountSections loginNext="/dashboard/settings" allowDeletion={true} /></div>
+      <div id="organization" className="scroll-mt-24"><OrganizationMembersPanel organizations={organizations} /></div>
+      <div id="preferences" className="scroll-mt-24"><SettingsForm /></div>
     </div>
   );
 }

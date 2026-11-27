@@ -24,9 +24,9 @@ export function FileDownloadLink({ fileId, children }: { fileId: string; childre
     <button
       onClick={handleClick}
       disabled={loading}
-      className="text-body-sm font-medium text-accent-text underline underline-offset-2 disabled:opacity-50 dark:text-accent-text-dark"
+      className="text-body-sm font-medium text-dash-accent underline underline-offset-2 disabled:opacity-50 "
     >
-      {error ? "Couldn't get file — retry" : loading ? "Preparing…" : children}
+      {error ? "Couldn't get the file. Tap to retry" : loading ? "Preparing…" : children}
     </button>
   );
 }

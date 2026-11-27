@@ -12,8 +12,8 @@ function label(dateStr: string): string {
 export function DateSeparator({ date }: { date: string }) {
   return (
     <div className="relative my-4 flex items-center justify-center">
-      <div className="absolute inset-x-0 h-px bg-border-subtle dark:bg-border-subtle-dark" aria-hidden="true" />
-      <span className="relative bg-background px-3 text-caption text-text-tertiary dark:bg-background-dark">{label(date)}</span>
+      <div className="absolute inset-x-0 h-px bg-dash-line" aria-hidden="true" />
+      <span className="relative bg-dash-soft px-3 text-caption text-dash-text-3">{label(date)}</span>
     </div>
   );
 }
@@ -21,8 +21,8 @@ export function DateSeparator({ date }: { date: string }) {
 export function UnreadDivider() {
   return (
     <div className="relative my-4 flex items-center justify-center">
-      <div className="absolute inset-x-0 h-px bg-accent/40" aria-hidden="true" />
-      <span className="relative bg-background px-3 text-caption font-medium text-accent-text dark:bg-background-dark dark:text-accent-text-dark">
+      <div className="absolute inset-x-0 h-px bg-dash-accent/40" aria-hidden="true" />
+      <span className="relative bg-dash-soft px-3 text-caption font-medium text-dash-accent">
         New messages
       </span>
     </div>

@@ -47,11 +47,11 @@ export function ProjectHoldControl({ projectId, status, waitingOn }: { projectId
   if (status === "on_hold") {
     return (
       <div className="flex flex-col gap-2">
-        <p className="text-body-sm text-text-secondary dark:text-text-secondary-dark">
+        <p className="text-body-sm text-dash-text-2">
           On hold, waiting on {waitingOn ? WAITING_LABEL[waitingOn] ?? waitingOn : "someone"}. Reminders go out automatically; the platform never resumes or cancels a held project by itself.
         </p>
         <div><Button size="sm" variant="secondary" loading={loading} disabled={loading} onClick={() => call("resume")}>Resume project</Button></div>
-        {error && <p role="alert" className="text-caption text-error">{error}</p>}
+        {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
       </div>
     );
   }
@@ -60,7 +60,7 @@ export function ProjectHoldControl({ projectId, status, waitingOn }: { projectId
 
   return (
     <div className="flex flex-col gap-2">
-      <label className="text-body-sm text-text-secondary dark:text-text-secondary-dark" htmlFor="waiting-on">
+      <label className="text-body-sm text-dash-text-2" htmlFor="waiting-on">
         Put on hold, waiting on:
       </label>
       <div className="flex flex-wrap items-center gap-2">
@@ -68,7 +68,7 @@ export function ProjectHoldControl({ projectId, status, waitingOn }: { projectId
           id="waiting-on"
           value={choice}
           onChange={(e) => setChoice(e.target.value)}
-          className="h-9 rounded-md border border-border-strong bg-surface px-2 text-body-sm text-text-primary dark:border-border-strong-dark dark:bg-surface-dark dark:text-text-primary-dark"
+          className="h-9 rounded-md border border-dash-line bg-dash-card px-2 text-body-sm text-dash-text"
         >
           {WAITING_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
@@ -76,7 +76,7 @@ export function ProjectHoldControl({ projectId, status, waitingOn }: { projectId
           Put on hold
         </Button>
       </div>
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
     </div>
   );
 }

@@ -8,7 +8,7 @@ import { z } from "zod";
 
 export default async function EditCaseStudyPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!z.string().uuid().safeParse(id).success) notFound();
+  if (!z.guid().safeParse(id).success) notFound();
   const supabase = await createServerSupabaseClient();
   const { data: isFounder } = await supabase.rpc("fn_is_founder_or_owner");
   if (isFounder !== true) return <PermissionDenied message="Only a founder or the owner can edit case studies." />;
@@ -29,7 +29,7 @@ export default async function EditCaseStudyPage({ params }: { params: Promise<{ 
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title={study.title} description={visibility === "public" ? "Live on the public website." : "Private — only founders can see it."} />
+      <PageHeader title={study.title} description={visibility === "public" ? "Live on the public website." : "Private. Only founders can see it."} />
       <CaseStudyForm
         completedProjects={projects ?? []}
         initial={{ id: study.id, title: study.title, slug: study.slug, summary: study.summary, description: study.description, visibility, sourceProjectId: study.source_project_id }}

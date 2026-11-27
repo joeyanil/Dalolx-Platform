@@ -25,21 +25,22 @@ export default async function TeamMessagesPage({ searchParams }: { searchParams:
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Messages"
+        description={conversations.length === 0 ? "Conversations with clients and teammates will gather here." : "Replies from clients come first. Keep answers short and specific, they are read on phones."}
         actions={
-          <div className="flex items-center gap-4">
-          <Link
-            href={showAll ? "/team/messages" : "/team/messages?show=all"}
-            className="text-body-sm font-medium text-accent-text hover:underline dark:text-accent-text-dark"
-          >
-            {showAll ? "Show active only" : "Show archived & left"}
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href={showAll ? "/team/messages" : "/team/messages?show=all"}
+              className="inline-flex min-h-[44px] cursor-pointer items-center text-body-sm font-semibold text-dash-accent hover:underline"
+            >
+              {showAll ? "Show active only" : "Show archived & left"}
+            </Link>
             <NewMessageDialog targets={targets} basePath="/team/messages" />
           </div>
         }
       />
       <MessageSearch basePath="/team/messages" conversationTitles={titleById} />
       {conversations.length === 0 ? (
-        <EmptyState icon={<MessageSquare className="h-6 w-6" />} title={showAll ? "No conversations" : "No conversations yet"} description="Conversations tied to your assigned projects will appear here." />
+        <EmptyState icon={<MessageSquare className="h-6 w-6" />} title={showAll ? "No conversations" : "No conversations yet"} description="Each project you are assigned to has its own conversation with the client. Start a direct message to a teammate with the New message button." />
       ) : (
         <ConversationList conversations={conversations} basePath="/team/messages" />
       )}

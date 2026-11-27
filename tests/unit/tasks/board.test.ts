@@ -91,3 +91,18 @@ describe("quickActions / canMoveTask", () => {
     expect(canMoveTask({ assigneeId: "you" }, "me", true)).toBe(true);
   });
 });
+
+import { dueLabel } from "@/domain/tasks/board";
+describe("dueLabel", () => {
+  const t = (dueDate: string | null, status: "todo" | "done" = "todo") => ({ dueDate, status });
+  it("speaks in plain days", () => {
+    expect(dueLabel(t(null), "2026-11-10")).toBeNull();
+    expect(dueLabel(t("2026-11-07"), "2026-11-10")).toBe("Overdue by 3 days");
+    expect(dueLabel(t("2026-11-09"), "2026-11-10")).toBe("Overdue by 1 day");
+    expect(dueLabel(t("2026-11-10"), "2026-11-10")).toBe("Due today");
+    expect(dueLabel(t("2026-11-11"), "2026-11-10")).toBe("Due tomorrow");
+    expect(dueLabel(t("2026-11-14"), "2026-11-10")).toBe("Due in 4 days");
+    expect(dueLabel(t("2026-12-24"), "2026-11-10")).toBe("Due 24 Dec");
+    expect(dueLabel(t("2026-11-01", "done"), "2026-11-10")).toBe("Was due 1 Nov");
+  });
+});

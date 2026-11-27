@@ -120,31 +120,31 @@ export function Composer({ onSend, onTyping, disabled, disabledReason, replyTo, 
 
   if (disabled) {
     return (
-      <div className="border-t border-border-subtle px-4 py-3 text-center text-body-sm text-text-tertiary dark:border-border-subtle-dark">
+      <div className="border-t border-dash-line px-4 py-3 text-center text-body-sm text-dash-text-3">
         {disabledReason ?? "You can't send messages here."}
       </div>
     );
   }
 
   return (
-    <div className="border-t border-border-subtle p-3 dark:border-border-subtle-dark">
+    <div className="border-t border-dash-line p-3 ">
       {error && (
-        <div className="mb-2 flex items-center justify-between text-body-sm text-error">
+        <div className="mb-2 flex items-center justify-between text-body-sm text-dash-crit">
           <span>{error}</span>
           <button onClick={handleSend} className="font-medium underline underline-offset-2">Retry</button>
         </div>
       )}
       {replyTo && (
-        <div className="mb-2 flex items-center justify-between gap-2 rounded-md border-l-2 border-accent bg-background px-2.5 py-1.5 dark:border-accent-dark dark:bg-surface-dark-raised">
+        <div className="mb-2 flex items-center justify-between gap-2 rounded-md border-l-2 border-dash-accent bg-dash-soft px-2.5 py-1.5 dark:border-accent-dark ">
           <div className="min-w-0">
-            <p className="text-caption font-medium text-accent-text dark:text-accent-text-dark">Replying to {replyTo.senderName}</p>
-            <p className="truncate text-caption text-text-tertiary">{replyTo.snippet}</p>
+            <p className="text-caption font-medium text-dash-accent">Replying to {replyTo.senderName}</p>
+            <p className="truncate text-caption text-dash-text-3">{replyTo.snippet}</p>
           </div>
           <button
             type="button"
             onClick={onCancelReply}
             aria-label="Cancel reply"
-            className="shrink-0 text-text-tertiary hover:text-text-primary dark:hover:text-text-primary-dark"
+            className="shrink-0 text-dash-text-3 hover:text-dash-text"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -158,8 +158,8 @@ export function Composer({ onSend, onTyping, disabled, disabledReason, replyTo, 
               className={cn(
                 "flex items-center gap-1.5 rounded-md border px-2 py-1 text-caption",
                 a.error
-                  ? "border-error/40 text-error"
-                  : "border-border-subtle bg-background text-text-secondary dark:border-border-subtle-dark dark:bg-surface-dark-raised dark:text-text-secondary-dark"
+                  ? "border-dash-crit/40 text-dash-crit"
+                  : "border-dash-line bg-dash-soft text-dash-text-2"
               )}
             >
               {a.uploading ? (
@@ -167,8 +167,8 @@ export function Composer({ onSend, onTyping, disabled, disabledReason, replyTo, 
               ) : a.error ? null : (
                 <Paperclip className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               )}
-              <span className="max-w-[140px] truncate">{a.error ? `${a.name} — ${a.error}` : a.name}</span>
-              <button type="button" onClick={() => removeAttachment(a.key)} aria-label={`Remove ${a.name}`} className="text-text-tertiary hover:text-text-primary">
+              <span className="max-w-[140px] truncate">{a.error ? `${a.name}, ${a.error}` : a.name}</span>
+              <button type="button" onClick={() => removeAttachment(a.key)} aria-label={`Remove ${a.name}`} className="text-dash-text-3 hover:text-dash-text">
                 <X className="h-3 w-3" />
               </button>
             </div>
@@ -190,9 +190,9 @@ export function Composer({ onSend, onTyping, disabled, disabledReason, replyTo, 
           disabled={attachments.length >= MAX_ATTACHMENTS}
           aria-label="Attach a file"
           className={cn(
-            "flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border-subtle text-text-secondary",
-            "hover:bg-background disabled:opacity-40 disabled:cursor-not-allowed",
-            "dark:border-border-subtle-dark dark:text-text-secondary-dark dark:hover:bg-surface-dark-raised"
+            "flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-dash-line text-dash-text-2",
+            "hover:bg-dash-soft disabled:opacity-40 disabled:cursor-not-allowed",
+            ""
           )}
         >
           <Paperclip className="h-4 w-4" aria-hidden="true" />
@@ -206,9 +206,9 @@ export function Composer({ onSend, onTyping, disabled, disabledReason, replyTo, 
           placeholder="Write a message…"
           aria-label="Message"
           className={cn(
-            "max-h-40 flex-1 resize-none rounded-md border border-border-subtle bg-surface px-3 py-2 text-body-sm text-text-primary",
-            "placeholder:text-text-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-            "dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark"
+            "max-h-40 flex-1 resize-none rounded-md border border-dash-line bg-dash-card px-3 py-2 text-body-sm text-dash-text",
+            "placeholder:text-dash-text-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent",
+            ""
           )}
         />
         <button
@@ -216,9 +216,9 @@ export function Composer({ onSend, onTyping, disabled, disabledReason, replyTo, 
           disabled={sending || anyUploading || (!value.trim() && readyAttachmentIds.length === 0)}
           aria-label="Send message"
           className={cn(
-            "flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-action bg-action text-background",
-            "hover:bg-action-hover disabled:opacity-40 disabled:cursor-not-allowed",
-            "dark:border-action-dark dark:bg-action-dark dark:text-action dark:hover:bg-action-dark-hover"
+            "flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-dash-accent bg-dash-accent text-dash-accent-ink",
+            "hover:bg-dash-accent disabled:opacity-40 disabled:cursor-not-allowed",
+            ""
           )}
         >
           <Send className="h-4 w-4" aria-hidden="true" />

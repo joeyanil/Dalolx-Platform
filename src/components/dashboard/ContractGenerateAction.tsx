@@ -26,7 +26,7 @@ export function ContractGenerateAction({ projectId }: { projectId: string }) {
   return (
     <div className="flex flex-col items-end gap-1">
       <Button size="sm" loading={loading} onClick={generate}>Generate & send contract</Button>
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
     </div>
   );
 }

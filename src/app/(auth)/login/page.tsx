@@ -1,10 +1,7 @@
 "use client";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
-import { Card } from "@/components/foundations/Card";
-import { Input } from "@/components/foundations/Input";
-import { Button } from "@/components/foundations/Button";
+import { AuthButton, AuthCard, AuthField, AuthLink, AuthNotice, sentence, useHydrated } from "@/components/auth/AuthKit";
 import { validateRedirectTarget } from "@/lib/validate-redirect";
 
 function LoginForm() {
@@ -14,6 +11,8 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const hydrated = useHydrated();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -27,7 +26,8 @@ function LoginForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "something went wrong");
+        setError(sentence(data.error));
+        setAttempt((n) => n + 1);
         return;
       }
       // A value from a query param is never trusted as-is, only ever a same-origin relative path.
@@ -38,27 +38,29 @@ function LoginForm() {
       const target = validateRedirectTarget(searchParams.get("next"), "/dashboard");
       router.push(target);
       router.refresh();
+    } catch {
+      setError(sentence(null));
+      setAttempt((n) => n + 1);
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <Card>
-      <h1 className="text-h3 font-semibold text-text-primary dark:text-text-primary-dark">Sign in</h1>
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-        <Input label="Email" type="email" name="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Input label="Password" type="password" name="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        {error && <p role="alert" className="text-body-sm text-error">{error}</p>}
-        <Button type="submit" loading={loading} className="mt-2 w-full">Sign in</Button>
+    <AuthCard title="Sign in" lead="Pick up where your project left off.">
+      <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <AuthField label="Email" type="email" name="email" autoComplete="email" autoFocus value={email} onChange={setEmail} />
+        <AuthField label="Password" type="password" name="password" autoComplete="current-password" value={password} onChange={setPassword} />
+        <AuthNotice message={error} attempt={attempt} />
+        <AuthButton loading={loading} disabled={!hydrated} loadingLabel="Signing in">Sign in</AuthButton>
       </form>
-      <div className="mt-6 flex flex-col gap-2 text-center text-body-sm">
-        <Link href="/reset-password" className="text-accent-text dark:text-accent-text-dark">Forgot your password?</Link>
-        <p className="text-text-secondary dark:text-text-secondary-dark">
-          New here? <Link href="/register" className="font-medium text-accent-text dark:text-accent-text-dark">Create an account</Link>
+      <div className="mt-7 flex flex-col gap-3 text-body-sm">
+        <AuthLink href="/reset-password" className="inline-flex min-h-[44px] w-fit items-center font-medium">Forgot your password?</AuthLink>
+        <p className="text-pub-text-2">
+          New here? <AuthLink href="/register">Create an account</AuthLink>
         </p>
       </div>
-    </Card>
+    </AuthCard>
   );
 }
 

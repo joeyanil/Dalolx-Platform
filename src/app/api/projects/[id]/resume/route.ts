@@ -5,7 +5,7 @@ import { createAdminClient } from "@/server/supabase/admin-client";
 import { writeAuditEvent } from "@/server/audit/log";
 import { toSafeApiError } from "@/lib/safe-api-error";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 /** Resume a project from ON HOLD back to the state it was held from. Team only (`manage_projects`). Never automatic. */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {

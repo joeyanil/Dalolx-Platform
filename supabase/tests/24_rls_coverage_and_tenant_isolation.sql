@@ -44,7 +44,8 @@ insert into auth.users (id, email) values
   ('24000000-0000-0000-0000-00000000000c', 'team@test');
 insert into profiles (id, full_name) values
   ('24000000-0000-0000-0000-00000000000a', 'A Client'), ('24000000-0000-0000-0000-00000000000b', 'B Client'),
-  ('24000000-0000-0000-0000-00000000000c', 'Team') on conflict do nothing;
+  ('24000000-0000-0000-0000-00000000000c', 'Team') on conflict do nothing
+  on conflict (id) do update set full_name = excluded.full_name;
 insert into organizations (id, name, kind) values
   ('24000000-0000-0000-0000-0000000000a1', 'Org A', 'client'), ('24000000-0000-0000-0000-0000000000b1', 'Org B', 'client');
 insert into organization_members (organization_id, user_id, org_role) values

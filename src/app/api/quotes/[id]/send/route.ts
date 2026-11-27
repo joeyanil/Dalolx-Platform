@@ -8,7 +8,7 @@ import { z } from "zod";
 
 // NOTE: [id] here is the quote_version id, not the quote container id —
 // sending is a per-version action (matches fn_send_quote's own signature).
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

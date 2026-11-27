@@ -28,7 +28,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   if (!supportIdSchema.safeParse({ id }).success) return NextResponse.json({ error: "invalid id" }, { status: 400 });
   const parsed = updateSupportSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "nothing valid to update (status, a response of 1–2000 characters, or an assignee)" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "nothing valid to update (status, a response of 1-2000 characters, or an assignee)" }, { status: 400 });
 
   const d = parsed.data;
   const assignee = d.assignee === "me" ? user.id : d.assignee;

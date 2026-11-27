@@ -59,7 +59,7 @@ export function PaymentVerifyActions({ paymentId, summary = [] }: { paymentId: s
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           placeholder="Reason for rejecting…"
-          className="h-8 rounded-md border border-border-subtle bg-surface px-2 text-body-sm text-text-primary dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark"
+          className="h-8 rounded-md border border-dash-line bg-dash-card px-2 text-body-sm text-dash-text"
         />
         <div className="flex gap-2">
           <Button size="sm" variant="ghost" onClick={() => setRejecting(false)}>Cancel</Button>
@@ -71,19 +71,19 @@ export function PaymentVerifyActions({ paymentId, summary = [] }: { paymentId: s
 
   if (confirmingVerify) {
     return (
-      <div role="group" aria-label="Confirm payment verification" className="flex w-full flex-col gap-3 rounded-md border border-border-strong p-3 dark:border-border-strong-dark sm:w-auto sm:min-w-[280px]">
-        <p className="text-body-sm font-medium text-text-primary dark:text-text-primary-dark">Confirm you&apos;ve checked this proof</p>
+      <div role="group" aria-label="Confirm payment verification" className="flex w-full flex-col gap-3 rounded-md border border-dash-line p-3 sm:w-auto sm:min-w-[280px]">
+        <p className="text-body-sm font-medium text-dash-text">Confirm you&apos;ve checked this proof</p>
         {summary.length > 0 && (
           <dl className="flex flex-col gap-1 text-caption">
             {summary.map((line) => (
               <div key={line.label} className="flex justify-between gap-4">
-                <dt className="text-text-tertiary">{line.label}</dt>
-                <dd className={line.warn ? "font-medium text-error" : "text-text-primary dark:text-text-primary-dark"}>{line.value}</dd>
+                <dt className="text-dash-text-3">{line.label}</dt>
+                <dd className={line.warn ? "font-medium text-dash-crit" : "text-dash-text"}>{line.value}</dd>
               </div>
             ))}
           </dl>
         )}
-        <p className="text-caption text-text-tertiary">This records the payment as received. It can&apos;t be undone from here.</p>
+        <p className="text-caption text-dash-text-3">This records the payment as received. It can&apos;t be undone from here.</p>
         <div className="flex justify-end gap-2">
           <Button size="sm" variant="ghost" disabled={loading !== null} onClick={() => setConfirmingVerify(false)}>Cancel</Button>
           <Button size="sm" loading={loading === "verify"} disabled={loading !== null} onClick={verify}>Confirm verify</Button>

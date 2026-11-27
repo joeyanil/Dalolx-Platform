@@ -6,7 +6,7 @@ import { toggleReactionSchema } from "@/validation/messaging";
 import { z } from "zod";
 import { FEATURES } from "@/lib/features";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 // POST toggles: reacting again with the same emoji removes it. Thin route —
 // membership/participant check and the add-or-remove logic both live in

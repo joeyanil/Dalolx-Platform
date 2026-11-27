@@ -34,16 +34,16 @@ export function ChangePasswordForm() {
 
   return (
     <Card>
-      <h2 className="mb-1 text-h4 font-medium text-text-primary dark:text-text-primary-dark">Password</h2>
-      <p className="mb-4 text-body-sm text-text-secondary dark:text-text-secondary-dark">
+      <h2 className="mb-1 text-h4 font-medium text-dash-text">Password</h2>
+      <p className="mb-4 text-body-sm text-dash-text-2">
         At least 12 characters with an uppercase letter, a lowercase letter and a digit. Changing it signs you out on your other devices.
       </p>
       <form onSubmit={submit} className="flex flex-col gap-4">
         <Input label="Current password" name="currentPassword" type="password" autoComplete="current-password" required value={current} onChange={(e) => setCurrent(e.target.value)} />
         <Input label="New password" name="newPassword" type="password" autoComplete="new-password" required minLength={12} value={next} onChange={(e) => setNext(e.target.value)} />
         <Input label="Confirm new password" name="confirmPassword" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-        {error && <p role="alert" className="text-body-sm text-error">{error}</p>}
-        {done && <p role="status" className="text-body-sm text-success">Password changed. Your other sessions were signed out.</p>}
+        {error && <p role="alert" className="text-body-sm text-dash-crit">{error}</p>}
+        {done && <p role="status" className="text-body-sm text-dash-good">Password changed. Your other sessions were signed out.</p>}
         <div><Button type="submit" loading={loading}>Change password</Button></div>
       </form>
     </Card>

@@ -10,7 +10,7 @@ insert into auth.users (id, email) values ('30000000-0000-0000-0000-000000000001
 -- Phase 10 (migration 0042): the verifier/approver must actually hold the payment permissions; the fixture used to
 -- name an engineer-with-no-role here, which only worked because nothing checked.
 select fn_grant_owner('30000000-0000-0000-0000-000000000001', null);
-insert into user_roles (user_id, role_id, approved_by) select '30000000-0000-0000-0000-000000000001', id, '30000000-0000-0000-0000-000000000001' from roles where key = 'founder';
+insert into user_roles (user_id, role_id, approved_by) select '30000000-0000-0000-0000-000000000001', id, '30000000-0000-0000-0000-000000000001' from roles where key = 'founder' on conflict (user_id, role_id) do nothing;
 insert into organizations (id, name, kind) values ('30000000-0000-0000-0000-0000000000a1','Org','client');
 insert into projects (id, organization_id, title, status, commercial_model, delivery_model)
   values ('30000000-0000-0000-0000-0000000000c1','30000000-0000-0000-0000-0000000000a1','P','submitted','fixed_project','build_and_handoff');

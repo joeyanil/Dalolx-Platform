@@ -117,8 +117,8 @@ export function PwaProvider({ register = process.env.NODE_ENV === "production" }
   if (!offline && !waiting && !showInstall) return null;
 
   const bar = "flex items-center justify-between gap-3 border-b px-4 py-2 text-body-sm";
-  const tone = "border-border-subtle bg-surface text-text-primary dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark";
-  const btn = "inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-3 text-body-sm font-medium bg-action text-background hover:bg-action-hover dark:bg-action-dark dark:text-action-active dark:hover:bg-action-dark-hover";
+  const tone = "border-dash-line bg-dash-card text-dash-text";
+  const btn = "inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-3 text-body-sm font-medium bg-dash-accent text-dash-accent-ink hover:bg-dash-accent";
 
   return (
     <div
@@ -153,7 +153,7 @@ export function PwaProvider({ register = process.env.NODE_ENV === "production" }
               type="button"
               onClick={() => setInstallDismissed(true)}
               aria-label="Dismiss"
-              className="flex h-8 w-8 items-center justify-center rounded-md text-text-tertiary hover:bg-background dark:hover:bg-surface-dark-raised"
+              className="flex h-8 w-8 items-center justify-center rounded-md text-dash-text-3 hover:bg-dash-soft"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

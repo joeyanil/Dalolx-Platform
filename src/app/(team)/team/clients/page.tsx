@@ -15,9 +15,9 @@ export default async function TeamClientsPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Clients" />
+      <PageHeader title="Clients" description={organizations.length > 0 ? `${organizations.length} ${organizations.length === 1 ? "organization" : "organizations"}. Open one to see its people.` : "Organizations that have registered."} />
       {organizations.length === 0 ? (
-        <EmptyState icon={<Users className="h-6 w-6" />} title="No clients yet" description="Client organizations appear here once they register." />
+        <EmptyState icon={<Users className="h-6 w-6" />} title="No clients yet" description="When a company signs up, it appears here with its people and its projects. You can open one to see who is on the account." />
       ) : (
         <ClientOrganizationList organizations={organizations} canManage={canManage === true} />
       )}

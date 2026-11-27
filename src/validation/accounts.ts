@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const accountParamsSchema = z.object({ userId: z.string().uuid() });
+export const accountParamsSchema = z.object({ userId: z.guid() });
 
 /** Optional body of a suspend request. The reason is kept in the audit trail and on the profile; blank means "none". */
 export const suspendBodySchema = z.object({

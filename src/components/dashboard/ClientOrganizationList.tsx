@@ -8,26 +8,28 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
 /** Server component. `canManage` (founder/owner) only decides whether the buttons are drawn; the API and the database refuse everyone else. */
 export function ClientOrganizationList({ organizations, canManage }: { organizations: ClientOrgRow[]; canManage: boolean }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="clay-stagger grid items-start gap-4 sm:grid-cols-2">
       {organizations.map((org) => (
-        <Card key={org.id}>
-          <details>
-            <summary className="cursor-pointer list-none">
-              <p className="text-body font-medium text-text-primary dark:text-text-primary-dark">{org.name}</p>
-              <p className="mt-1 text-caption text-text-tertiary">
-                {`${org.projectCount} project${org.projectCount === 1 ? "" : "s"} · ${org.users.length} user${org.users.length === 1 ? "" : "s"}`}
-              </p>
+        <Card key={org.id} className="clay-lift">
+          <details className="group">
+            <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-3">
+              <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-dash-accent text-body font-bold text-dash-accent-ink">{org.name.trim().charAt(0).toUpperCase()}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-body font-semibold text-dash-text">{org.name}</span>
+                <span className="mt-0.5 block text-caption text-dash-text-3">{`${org.projectCount} ${org.projectCount === 1 ? "project" : "projects"}, ${org.users.length} ${org.users.length === 1 ? "person" : "people"}`}</span>
+              </span>
+              <span aria-hidden="true" className="clay-well grid h-8 w-8 shrink-0 place-items-center rounded-full text-dash-text-2 transition-transform duration-300 group-open:rotate-180">&#8964;</span>
             </summary>
-            <ul className="mt-3 divide-y divide-border-subtle dark:divide-border-subtle-dark" aria-label={`Users of ${org.name}`}>
-              {org.users.length === 0 && <li className="py-2 text-caption text-text-tertiary">No users.</li>}
+            <ul className="mt-3 divide-y divide-dash-line/60" aria-label={`Users of ${org.name}`}>
+              {org.users.length === 0 && <li className="py-2 text-caption text-dash-text-3">Nobody has joined this organization yet.</li>}
               {org.users.map((u) => (
                 <li key={u.userId} className="py-3" data-testid="client-user">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-body-sm font-medium text-text-primary dark:text-text-primary-dark">{u.name}</p>
-                      <p className="truncate text-caption text-text-tertiary">{u.email ?? "—"} · {u.orgRole.replace("_", " ")}</p>
+                      <p className="text-body-sm font-medium text-dash-text">{u.name}</p>
+                      <p className="truncate text-caption text-dash-text-3">{u.email ?? "No email on file"}, {u.orgRole.replace("_", " ")}</p>
                       {u.status === "suspended" && u.suspendedAt && (
-                        <p className="text-caption text-text-secondary dark:text-text-secondary-dark">
+                        <p className="text-caption text-dash-text-2">
                           {`Suspended ${fmt(u.suspendedAt)}${u.reason ? `: ${u.reason}` : ""}`}
                         </p>
                       )}

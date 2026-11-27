@@ -213,7 +213,7 @@ function Ring<T extends { id: string }>({ items, renderCard, label, className }:
           type="button"
           data-ring-prev
           aria-label="Previous service"
-          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 text-[#F4F7FC] transition-colors hover:border-[#5CE3FC] hover:text-[#5CE3FC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CE3FC]"
+          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 text-[#F6F4EF] transition-colors hover:border-[#F26B45] hover:text-[#F26B45] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F26B45]"
         >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -221,7 +221,7 @@ function Ring<T extends { id: string }>({ items, renderCard, label, className }:
           type="button"
           data-ring-next
           aria-label="Next service"
-          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 text-[#F4F7FC] transition-colors hover:border-[#5CE3FC] hover:text-[#5CE3FC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CE3FC]"
+          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 text-[#F6F4EF] transition-colors hover:border-[#F26B45] hover:text-[#F26B45] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F26B45]"
         >
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
         </button>

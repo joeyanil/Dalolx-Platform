@@ -35,7 +35,7 @@ export function QuoteResponseActions({ quoteVersionId }: { quoteVersionId: strin
     <div className="flex flex-col items-end gap-2">
       {confirmingDecline ? (
         <div className="flex items-center gap-2">
-          <span className="text-body-sm text-text-secondary dark:text-text-secondary-dark">Decline this quote?</span>
+          <span className="text-body-sm text-dash-text-2">Decline this quote?</span>
           <Button size="sm" variant="ghost" disabled={loading !== null} onClick={() => setConfirmingDecline(false)}>Cancel</Button>
           <Button size="sm" variant="destructive" loading={loading === "decline"} onClick={() => respond("decline")}>Confirm decline</Button>
         </div>
@@ -50,7 +50,7 @@ export function QuoteResponseActions({ quoteVersionId }: { quoteVersionId: strin
           </Button>
         </div>
       )}
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
     </div>
   );
 }

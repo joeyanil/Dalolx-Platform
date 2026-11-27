@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const createQuoteVersionSchema = z.object({
-  projectId: z.string().uuid(),
+  projectId: z.guid(),
   // Optional: when the team doesn't type one, the route applies system_settings `default_deposit_percent`.
   depositPercent: z.coerce.number().min(0).max(100).optional(),
   currency: z.string().length(3),

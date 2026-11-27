@@ -7,7 +7,7 @@ import { toSafeApiError } from "@/lib/safe-api-error";
 import { notifyDisputeResolved } from "@/server/notifications/domain-events";
 import { resolveDisputeSchema } from "@/validation/disputes";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 /**
  * Resolve a dispute — founder/owner only (API contract; permission matrix "Resolve disputes"). fn_resolve_dispute resolves the

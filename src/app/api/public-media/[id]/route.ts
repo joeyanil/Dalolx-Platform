@@ -4,7 +4,7 @@ import { createAdminClient } from "@/server/supabase/admin-client";
 import { getObjectStream } from "@/server/files/presign";
 import { isMimeTypeAllowed } from "@/domain/files/categories";
 
-const idSchema = z.string().uuid();
+const idSchema = z.guid();
 
 // One 404 for everything that is not a servable public image — malformed id, unknown id, private case study, file not active,
 // unreadable object — so the response can never be used to probe which images or case studies exist.

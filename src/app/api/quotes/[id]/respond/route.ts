@@ -7,7 +7,7 @@ import { toSafeApiError } from "@/lib/safe-api-error";
 import { respondToQuoteSchema } from "@/validation/quotes";
 import { z } from "zod";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 // The client-facing counterpart to /send — accept/request_changes/decline.
 // All the actual cascading logic (Invariant 9 freeze, APPROVED ->

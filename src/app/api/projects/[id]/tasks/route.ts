@@ -8,7 +8,7 @@ import { canManageTasks, refuseTaskManagement, TASK_ERROR_PATTERNS } from "@/ser
 import { createTaskSchema } from "@/validation/tasks";
 import { z } from "zod";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 /**
  * A project manager (manage_projects, or founder/owner) creates an internal task on a project. The assignee must be a team member
@@ -25,7 +25,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   if (!paramsSchema.safeParse({ id }).success) return NextResponse.json({ error: "invalid project id" }, { status: 400 });
   const parsed = createTaskSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "give the task a title (2–140 characters); the due date must be a real date from 2020 on" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "give the task a title (2-140 characters); the due date must be a real date from 2020 on" }, { status: 400 });
   const d = parsed.data;
 
   const { data: taskId, error } = await admin.rpc("fn_create_task", {

@@ -8,8 +8,8 @@ export const submitSupportSchema = z.object({
   category: z.enum(SUPPORT_CATEGORIES),
   subject: z.string().trim().min(3).max(120),
   body: z.string().trim().min(10).max(2000),
-  projectId: z.string().uuid().optional(),
-  followsRequestId: z.string().uuid().optional(),
+  projectId: z.guid().optional(),
+  followsRequestId: z.guid().optional(),
 });
 
 /** PATCH /api/support-requests/:id (team). `assignee`: "me", a team user's id, or null to unassign. At least one field is required. */
@@ -17,8 +17,8 @@ export const updateSupportSchema = z
   .object({
     status: z.enum(SUPPORT_STATUSES).optional(),
     response: z.string().trim().min(1).max(2000).optional(),
-    assignee: z.union([z.literal("me"), z.string().uuid(), z.null()]).optional(),
+    assignee: z.union([z.literal("me"), z.guid(), z.null()]).optional(),
   })
   .refine((v) => v.status !== undefined || v.response !== undefined || v.assignee !== undefined, { message: "nothing to update" });
 
-export const supportIdSchema = z.object({ id: z.string().uuid() });
+export const supportIdSchema = z.object({ id: z.guid() });

@@ -5,6 +5,9 @@ import { Button } from "@/components/foundations/Button";
 import { Input } from "@/components/foundations/Input";
 import { FileField } from "@/components/forms/FileField";
 import { useFileUpload } from "@/hooks/useFileUpload";
+import { Tick } from "@/components/dashboard/ui/Tick";
+
+const sentence = (m: string) => { const t = m.trim(); return t.charAt(0).toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ? "" : "."); };
 
 // Master Spec §11.1: local (CBE, Telebirr) vs international (USDT TRC20,
 // Payoneer). Migration 0033 brought payments.method's CHECK constraint in
@@ -33,10 +36,13 @@ export function PaymentSubmitForm({ organizationId }: { organizationId: string }
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
+  // Bank and Telebirr need only the screenshot; crypto and Payoneer also need the transaction ID and time.
+  const needsDetails = method === "usdt_trc20" || method === "payoneer";
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!screenshot) return setError("attach a screenshot of the transaction");
+    if (!screenshot) return setError("Attach a screenshot or receipt of the transaction so we can match it.");
     setSubmitting(true);
     try {
       const uploaded = await upload(screenshot, "payment_evidence", { organizationId });
@@ -51,8 +57,7 @@ export function PaymentSubmitForm({ organizationId }: { organizationId: string }
           currency,
           method,
           screenshotFileId: uploaded.fileId,
-          transactionReference: reference,
-          transactionDatetime: new Date(transactionDatetime).toISOString(),
+          ...(needsDetails ? { transactionReference: reference, transactionDatetime: new Date(transactionDatetime).toISOString() } : {}),
         }),
       });
       if (!res.ok) {
@@ -66,7 +71,7 @@ export function PaymentSubmitForm({ organizationId }: { organizationId: string }
       setScreenshot(null);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "could not submit payment");
+      setError(sentence(err instanceof Error ? err.message : "we could not send your payment. Please try again"));
     } finally {
       setSubmitting(false);
     }
@@ -96,14 +101,14 @@ export function PaymentSubmitForm({ organizationId }: { organizationId: string }
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="method" className="text-label font-medium text-text-primary dark:text-text-primary-dark">
+        <label htmlFor="method" className="text-label font-medium text-dash-text">
           Payment method
         </label>
         <select
           id="method"
           value={method}
           onChange={(e) => setMethod(e.target.value as typeof method)}
-          className="h-10 rounded-md border border-border-subtle bg-surface px-3 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark"
+          className="clay-well h-12 px-3 text-body text-dash-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent"
         >
           {METHODS.map((m) => (
             <option key={m.value} value={m.value}>{m.label}</option>
@@ -111,28 +116,30 @@ export function PaymentSubmitForm({ organizationId }: { organizationId: string }
         </select>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input
-          label="Transaction / reference ID"
-          name="reference"
-          value={reference}
-          onChange={(e) => setReference(e.target.value)}
-          hint="From your bank or mobile money receipt"
-          required
-        />
-        <Input
-          label="Date & time of transaction"
-          name="transactionDatetime"
-          type="datetime-local"
-          value={transactionDatetime}
-          onChange={(e) => setTransactionDatetime(e.target.value)}
-          required
-        />
-      </div>
+      {needsDetails && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            label="Transaction / reference ID"
+            name="reference"
+            value={reference}
+            onChange={(e) => setReference(e.target.value)}
+            hint="You'll find it on the receipt or in the transfer message"
+            required
+          />
+          <Input
+            label="Date & time of transaction"
+            name="transactionDatetime"
+            type="datetime-local"
+            value={transactionDatetime}
+            onChange={(e) => setTransactionDatetime(e.target.value)}
+            required
+          />
+        </div>
+      )}
 
       <FileField
-        label="Screenshot of the transaction"
-        hint="PNG, JPEG, or PDF, up to 10MB"
+        label={needsDetails ? "Screenshot of the transaction" : "Screenshot of your payment"}
+        hint={needsDetails ? "PNG, JPEG, or PDF, up to 10MB" : "The bank or Telebirr confirmation is enough. PNG, JPEG or PDF, up to 10MB."}
         accept="image/png,image/jpeg,image/webp,application/pdf"
         selectedFileName={screenshot?.name ?? null}
         uploading={uploading}
@@ -143,8 +150,8 @@ export function PaymentSubmitForm({ organizationId }: { organizationId: string }
         allowCamera
       />
 
-      {error && <p role="alert" className="text-body-sm text-error">{error}</p>}
-      {success && <p className="text-body-sm text-success">Payment submitted — we&apos;ll verify it shortly.</p>}
+      {error && <p role="alert" className="auth-shake text-body-sm text-dash-crit">{error}</p>}
+      {success && <p role="status" className="flex items-center gap-2 text-body-sm font-semibold text-dash-good"><Tick />Payment sent. We&rsquo;ll check it against the account and confirm here.</p>}
 
       <div>
         <Button type="submit" loading={submitting || uploading}>Submit payment</Button>

@@ -8,6 +8,7 @@ import { InviteTeamMemberForm } from "@/components/dashboard/InviteTeamMemberFor
 import { ReinstateAccountButton, SuspendAccountButton } from "@/components/dashboard/AccountSuspensionControls";
 import { getCurrentOwnerUserId } from "@/server/auth/owner";
 import { Users } from "lucide-react";
+import { cn } from "@/lib/cn";
 
 // Team roster reads across all users, which is broader than any single
 // user's own profiles_self_read RLS grant (id = auth.uid() OR fn_is_team()
@@ -35,21 +36,27 @@ export default async function TeamRosterPage() {
     return role?.key !== "client";
   });
 
+  const initials = (name: string) => {
+    const parts = name.split(/\s+/).filter(Boolean);
+    return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
+  };
+
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Team" />
+      <PageHeader title="Team" description={teamMembers.length > 0 ? `${teamMembers.length} ${teamMembers.length === 1 ? "person" : "people"} with access to the team area.` : "Invite people to work with you."} />
 
       {canManageTeam && (
         <Card>
-          <h2 className="mb-3 text-h4 font-medium text-text-primary dark:text-text-primary-dark">Invite a team member</h2>
+          <h2 className="text-h4 font-semibold text-dash-text">Invite a team member</h2>
+          <p className="mb-3 mt-1 text-body-sm text-dash-text-2">They get an email with a link to set up their account. Pick their role carefully, it decides what they can see.</p>
           <InviteTeamMemberForm />
         </Card>
       )}
 
       {teamMembers.length === 0 ? (
-        <EmptyState icon={<Users className="h-6 w-6" />} title="No team members" description="Invite team members above to see them here." />
+        <EmptyState icon={<Users className="h-6 w-6" />} title="No team members yet" description={canManageTeam ? "Invite the first person above. They get an email, set a password and land in this area." : "Once a founder invites people, they are listed here with their roles."} />
       ) : (
-        <div className="divide-y divide-border-subtle border-t border-border-subtle dark:divide-border-subtle-dark dark:border-border-subtle-dark">
+        <ul className="clay clay-stagger divide-y divide-dash-line/60" aria-label="Team members">
           {teamMembers.map((m) => {
             const role = Array.isArray(m.roles) ? m.roles[0] : m.roles;
             const profile = Array.isArray(m.profiles) ? m.profiles[0] : m.profiles;
@@ -58,12 +65,18 @@ export default async function TeamRosterPage() {
             const isSelf = m.user_id === user?.id;
             const suspended = Boolean(profile?.suspended_at);
             return (
-              <div key={`${m.user_id}-${role?.key}`} className="flex items-center justify-between py-4">
-                <div>
-                  <p className="text-body font-medium text-text-primary dark:text-text-primary-dark">{name}</p>
-                  {isOwner && <p className="text-caption text-text-tertiary">Owner</p>}
+              <li key={`${m.user_id}-${role?.key}`} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span aria-hidden="true" className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-full text-body-sm font-bold", suspended ? "bg-dash-soft text-dash-text-3" : "bg-dash-accent text-dash-accent-ink")}>{initials(name)}</span>
+                  <div className="min-w-0">
+                    <p className="truncate text-body font-medium text-dash-text">
+                      {name}
+                      {isSelf && <span className="ml-1.5 text-body-sm font-normal text-dash-text-3">(you)</span>}
+                    </p>
+                    {isOwner && <p className="text-caption font-semibold text-dash-text-3">Owner</p>}
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5 sm:justify-end">
                   {suspended && <StatusBadge label="Suspended" tone="warning" />}
                   <StatusBadge label={role?.label ?? "Unknown role"} tone="neutral" />
                   {founderTier === true && !isOwner && !isSelf && (
@@ -72,10 +85,10 @@ export default async function TeamRosterPage() {
                       : <SuspendAccountButton userId={m.user_id as string} name={name} kind="team" />
                   )}
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );

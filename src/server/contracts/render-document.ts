@@ -67,7 +67,7 @@ export async function buildContractDocument(
     {
       heading: "2. Scope of work",
       paragraphs: [
-        `Provider will deliver the project titled "${project?.title ?? "—"}", under a ${formatModel(project?.commercial_model)} commercial model with a ${formatModel(project?.delivery_model)} delivery model.`,
+        `Provider will deliver the project titled "${project?.title ?? "-"}", under a ${formatModel(project?.commercial_model)} commercial model with a ${formatModel(project?.delivery_model)} delivery model.`,
         "The detailed scope, requirements, and acceptance criteria are as agreed in the project's accepted quote and any linked project requirements on file, which are incorporated into this Agreement by reference.",
       ],
     },
@@ -79,18 +79,18 @@ export async function buildContractDocument(
           depositPercent !== null ? `Deposit: ${depositPercent}% of the total fee, due before work begins.` : "[PENDING: deposit terms.]",
           "Remaining balance is invoiced per milestone, as listed in Section 4, and is due per the payment terms in 08_PAYMENT_COMMERCIAL_SPEC.md.",
         ]
-        : ["[PENDING: no accepted quote was found for this project at generation time — commercial terms must be finalized before this Agreement is valid.]"],
+        : ["[PENDING: no accepted quote was found for this project at generation time, commercial terms must be finalized before this Agreement is valid.]"],
     },
     {
       heading: "4. Milestones",
       paragraphs: milestones && milestones.length > 0
-        ? milestones.map((m) => `${m.sequence}. ${m.title} — ${Number(m.amount).toLocaleString(undefined, { style: "currency", currency })}`)
+        ? milestones.map((m) => `${m.sequence}. ${m.title}, ${Number(m.amount).toLocaleString(undefined, { style: "currency", currency })}`)
         : ["Milestones will be defined and agreed separately before work on each phase begins."],
     },
     {
       heading: "5. Intellectual property",
       paragraphs: [
-        "[PENDING - LEGAL: IP assignment terms — typically, ownership of final deliverables transfers to Client upon full payment, while Provider retains rights to general methodologies, frameworks, and pre-existing tools.]",
+        "[PENDING - LEGAL: IP assignment terms, typically, ownership of final deliverables transfers to Client upon full payment, while Provider retains rights to general methodologies, frameworks, and pre-existing tools.]",
       ],
     },
     {
@@ -114,7 +114,7 @@ export async function buildContractDocument(
   ];
 
   return {
-    title: `Services Agreement — ${project?.title ?? "Untitled project"}`,
+    title: `Services Agreement, ${project?.title ?? "Untitled project"}`,
     generatedAt: new Date().toISOString(),
     sections,
   };

@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/foundations/Button";
 
 const FIELD =
-  "rounded-md border border-border-subtle bg-surface px-3 py-2 text-body-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark";
-const LABEL = "text-body-sm font-medium text-text-primary dark:text-text-primary-dark";
-const HINT = "text-caption text-text-secondary dark:text-text-secondary-dark";
+  "rounded-md border border-dash-line bg-dash-card px-3 py-2 text-body-sm text-dash-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent ";
+const LABEL = "text-body-sm font-medium text-dash-text";
+const HINT = "text-caption text-dash-text-2";
 
 async function call(url: string, body?: object): Promise<string | null> {
   try {
@@ -51,7 +51,7 @@ export function SupportRequestActions({ id, status, subject, category, projectId
     return (
       <div className="flex flex-col gap-2">
         <p className={HINT}>Closing is final. If you need anything else about this later, you can send a follow-up request.</p>
-        {error && <p role="alert" className="text-caption text-error">{error}</p>}
+        {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
         <div className="flex gap-2">
           <Button size="sm" variant="destructive" loading={loading} disabled={loading} onClick={() => run(`/api/support-requests/${id}/close`)}>Yes, close it</Button>
           <Button size="sm" variant="ghost" disabled={loading} onClick={() => setMode("none")}>Keep it open</Button>
@@ -76,7 +76,7 @@ export function SupportRequestActions({ id, status, subject, category, projectId
         <label htmlFor={`followup-${id}`} className={LABEL}>{`Your follow-up to "${subject}"`}</label>
         <textarea id={`followup-${id}`} required rows={3} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} className={FIELD} />
         <span className={HINT}>{bodyLen}/2000 (at least 10)</span>
-        {error && <p role="alert" className="text-caption text-error">{error}</p>}
+        {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
         <div className="flex gap-2">
           <Button type="submit" size="sm" loading={loading} disabled={loading || bodyLen < 10 || bodyLen > 2000}>Send follow-up</Button>
           <Button type="button" size="sm" variant="ghost" disabled={loading} onClick={() => setMode("none")}>Cancel</Button>

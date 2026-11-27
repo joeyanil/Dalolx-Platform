@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
   const admin = createAdminClient();
   const { recorded, rejected } = await recordAccountAcceptances(admin, user.id, parsed.data.acceptances, false);
   if (rejected.length > 0) {
-    return NextResponse.json({ error: "one or more documents could not be accepted — please refresh and try again" }, { status: 422 });
+    return NextResponse.json({ error: "We couldn't record your acceptance. Please refresh and try again." }, { status: 422 });
   }
   if (recorded > 0) {
     await writeAuditEvent({

@@ -3,7 +3,7 @@ import { createAdminClient } from "@/server/supabase/admin-client";
 import { createServerSupabaseClient } from "@/server/supabase/server-client";
 import { z } from "zod";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 // 03_API_CONTRACTS.md §3. Was an empty stub directory (only the assign/ and
 // consultation/ sub-routes existed under it) despite being named in the

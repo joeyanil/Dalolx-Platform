@@ -4,7 +4,7 @@ import { createAdminClient } from "@/server/supabase/admin-client";
 import { toSafeApiError } from "@/lib/safe-api-error";
 import { z } from "zod";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 const bodySchema = z.object({
   reason: z.string().trim().min(1).max(200),
   details: z.string().trim().max(2000).optional(),

@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/team",
   useRouter: () => ({ refresh: () => {}, push: () => {} }),
 }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 vi.mock("@/components/dashboard/NotificationBell", () => ({ NotificationBell: () => <span data-testid="bell" /> }));
 vi.mock("@/components/dashboard/LogoutButton", () => ({ LogoutButton: () => <span /> }));
 vi.mock("@/server/legal/LegalGate", () => ({ LegalGate: () => null })); // acceptance gate has its own tests (tests/unit/legal)
@@ -20,9 +21,11 @@ vi.mock("@/server/legal/LegalGate", () => ({ LegalGate: () => null })); // accep
 const mk = (over: Partial<NonNullable<Ctx>>): Ctx => ({ id: "u1", email: "a@b.c", displayName: "A", isOwner: false, isTeam: false, roleKeys: [], organizationId: null, ...over });
 afterEach(() => { cleanup(); ctx = null; });
 
+// The layouts hand the page to <DashboardShell>, an async SERVER component: call it to get the markup it would send.
 async function layout(mod: string, props = { children: <p>child</p> }) {
   const { default: L } = await import(mod);
-  return L(props);
+  const el = await L(props);
+  return typeof el?.type === "function" ? await el.type(el.props) : el;
 }
 const redirectOf = async (mod: string) => layout(mod).then(() => null, (e: Error) => e.message);
 

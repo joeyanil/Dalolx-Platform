@@ -10,7 +10,7 @@ const s = vi.hoisted(() => ({
 
 vi.mock("@/server/rate-limit/limiter", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 vi.mock("@/server/supabase/admin-client", () => ({
-  createAdminClient: () => ({ from: () => ({ insert: async () => ({ error: null }) }), rpc: async () => ({ data: true, error: null }) }),
+  createAdminClient: () => ({ from: () => ({ insert: async () => ({ error: null }), upsert: async () => ({ error: null }) }), rpc: async () => ({ data: true, error: null }) }),
 }));
 vi.mock("@/server/supabase/server-client", () => ({ createServerSupabaseClient: async () => ({ auth: { signUp: s.signUp } }) }));
 vi.mock("@/server/security/turnstile", () => ({ verifyTurnstile: async () => ({ ok: true }) }));

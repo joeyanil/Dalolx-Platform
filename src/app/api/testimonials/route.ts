@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const parsed = submitTestimonialSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "please check your feedback: 10–600 characters, and your name" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "please check your feedback: 10-600 characters, and your name" }, { status: 400 });
 
   const admin = createAdminClient();
   const { data: id, error } = await admin.rpc("fn_submit_testimonial", {

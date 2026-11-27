@@ -33,7 +33,7 @@ export async function getSystemAlertRecipients(admin: SupabaseClient): Promise<s
 export async function raiseJobAlert(admin: SupabaseClient, jobRunId: string, alert: SystemAlert): Promise<void> {
   const recipientIds = await getSystemAlertRecipients(admin);
   if (recipientIds.length === 0) {
-    console.error("raiseJobAlert: no founder/owner recipients exist — alert not delivered:", alert.eventType, alert.title);
+    console.error("raiseJobAlert: no founder/owner recipients exist, alert not delivered:", alert.eventType, alert.title);
     return;
   }
   await emitNotificationEvent(admin, {

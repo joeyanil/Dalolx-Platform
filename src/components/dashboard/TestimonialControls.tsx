@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/foundations/Button";
 
 const FIELD =
-  "rounded-md border border-border-subtle bg-surface px-3 py-2 text-body-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark";
-const LABEL = "text-body-sm font-medium text-text-primary dark:text-text-primary-dark";
-const HINT = "text-caption text-text-secondary dark:text-text-secondary-dark";
+  "rounded-md border border-dash-line bg-dash-card px-3 py-2 text-body-sm text-dash-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent ";
+const LABEL = "text-body-sm font-medium text-dash-text";
+const HINT = "text-caption text-dash-text-2";
 
 async function send(url: string, method: "POST" | "PATCH", body: object | undefined, fallback: string): Promise<string | null> {
   try {
@@ -60,9 +60,9 @@ export function TestimonialForm({ projectId, defaultName }: { projectId: string;
       </label>
       <label className="flex items-start gap-2">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1" />
-        <span className="text-body-sm text-text-primary dark:text-text-primary-dark">Dalolx may publish this on its website with my name.</span>
+        <span className="text-body-sm text-dash-text">Dalolx may publish this on its website with my name.</span>
       </label>
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
       <div><Button type="submit" size="sm" loading={loading} disabled={loading || !valid}>Send feedback</Button></div>
     </form>
   );
@@ -89,7 +89,7 @@ export function WithdrawConsentButton({ testimonialId }: { testimonialId: string
   return (
     <div className="flex flex-col gap-2">
       <p className={HINT}>This takes your feedback off the Dalolx website straight away. The team keeps it privately.</p>
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
       <div className="flex gap-2">
         <Button size="sm" variant="destructive" loading={loading} disabled={loading} onClick={withdraw}>Yes, withdraw</Button>
         <Button size="sm" variant="ghost" disabled={loading} onClick={() => setConfirming(false)}>Keep it</Button>
@@ -120,7 +120,7 @@ export function GiveConsentButton({ testimonialId }: { testimonialId: string }) 
   return (
     <div className="flex flex-col gap-2">
       <p className={HINT}>Dalolx may publish this feedback on its website with your name. It stays private until the team publishes it, and you can withdraw again at any time.</p>
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
       <div className="flex gap-2">
         <Button size="sm" loading={loading} disabled={loading} onClick={give}>Yes, allow it</Button>
         <Button size="sm" variant="ghost" disabled={loading} onClick={() => setConfirming(false)}>Not now</Button>
@@ -173,7 +173,7 @@ export function ModerateTestimonialControls({ id, quote, canPublish, canUnpublis
           <Button size="sm" variant="ghost" disabled={loading} onClick={() => setEditing(true)}>Edit wording</Button>
         </div>
       )}
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
     </div>
   );
 }

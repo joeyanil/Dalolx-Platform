@@ -15,5 +15,5 @@ export const changeOrganizationMemberRoleSchema = z.object({
 });
 
 export const acceptOrganizationInvitationSchema = z.object({
-  token: z.string().uuid(),
+  token: z.guid(),
 });

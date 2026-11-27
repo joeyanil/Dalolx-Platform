@@ -43,7 +43,7 @@ export function ReportMessageDialog({ messageId, open, onClose }: ReportMessageD
         toast.show(data.error ?? "couldn't submit the report", "error");
         return;
       }
-      toast.show("Report submitted — our team will review it", "success");
+      toast.show("Report sent. Our team will review it.", "success");
       reset();
       onClose();
     } finally {
@@ -64,7 +64,7 @@ export function ReportMessageDialog({ messageId, open, onClose }: ReportMessageD
       }
     >
       <div className="flex flex-col gap-2">
-        <p className="mb-1 text-body-sm text-text-secondary dark:text-text-secondary-dark">
+        <p className="mb-1 text-body-sm text-dash-text-2">
           Let us know what&rsquo;s wrong with this message. Our team will review it.
         </p>
         {REASONS.map((r) => (
@@ -75,8 +75,8 @@ export function ReportMessageDialog({ messageId, open, onClose }: ReportMessageD
             className={cn(
               "rounded-md border px-3 py-2 text-left text-body-sm",
               reason === r
-                ? "border-accent bg-accent/10 text-text-primary dark:border-accent-dark dark:bg-accent-dark/10 dark:text-text-primary-dark"
-                : "border-border-subtle text-text-secondary hover:bg-background dark:border-border-subtle-dark dark:text-text-secondary-dark dark:hover:bg-surface-dark-raised"
+                ? "border-dash-accent bg-dash-accent/10 text-dash-text dark:border-accent-dark dark:bg-accent-dark/10 "
+                : "border-dash-line text-dash-text-2 hover:bg-dash-soft"
             )}
           >
             {r}
@@ -87,7 +87,7 @@ export function ReportMessageDialog({ messageId, open, onClose }: ReportMessageD
           onChange={(e) => setDetails(e.target.value.slice(0, 2000))}
           placeholder="Additional details (optional)"
           rows={3}
-          className="mt-1 resize-none rounded-md border border-border-subtle bg-surface px-3 py-2 text-body-sm text-text-primary placeholder:text-text-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark"
+          className="mt-1 resize-none rounded-md border border-dash-line bg-dash-card px-3 py-2 text-body-sm text-dash-text placeholder:text-dash-text-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent "
         />
       </div>
     </Dialog>

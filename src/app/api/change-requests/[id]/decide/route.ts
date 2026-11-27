@@ -5,7 +5,7 @@ import { writeAuditEvent } from "@/server/audit/log";
 import { notifyChangeRequestDecided } from "@/server/notifications/domain-events";
 import { z } from "zod";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 const bodySchema = z.object({ decision: z.enum(["approved", "rejected"]) });
 
 // Invariant 13: approving a change request records the decision here; it

@@ -4,7 +4,7 @@ import { createAdminClient } from "@/server/supabase/admin-client";
 import { writeAuditEvent } from "@/server/audit/log";
 import { z } from "zod";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 // 03_API_CONTRACTS.md §8: DELETE /api/files/:id — auth "owner, founder, or
 // admin" only. Deliberately narrower than files_update RLS's

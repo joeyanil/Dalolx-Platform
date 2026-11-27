@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/foundations/Button";
 
 const FIELD =
-  "rounded-md border border-border-subtle bg-surface px-3 py-2 text-body-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark";
-const LABEL = "text-body-sm font-medium text-text-primary dark:text-text-primary-dark";
-const HINT = "text-caption text-text-secondary dark:text-text-secondary-dark";
+  "rounded-md border border-dash-line bg-dash-card px-3 py-2 text-body-sm text-dash-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent ";
+const LABEL = "text-body-sm font-medium text-dash-text";
+const HINT = "text-caption text-dash-text-2";
 
 async function post(url: string, body: object, fallback: string): Promise<string | null> {
   try {
@@ -70,7 +70,7 @@ export function RaiseDisputeForm({ projectId, milestones }: { projectId: string;
           </select>
         </label>
       )}
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
       <div className="flex gap-2">
         <Button type="submit" size="sm" variant="destructive" loading={loading} disabled={loading || reason.trim().length === 0}>Raise dispute</Button>
         <Button type="button" size="sm" variant="ghost" disabled={loading} onClick={() => setOpen(false)}>Cancel</Button>
@@ -112,8 +112,8 @@ export function ResolveDisputeForm({ disputeId, hasMilestone }: { disputeId: str
           </select>
         </label>
       )}
-      <p className={HINT}>Resolving resumes the project. It never creates a refund — money is a separate, deliberate action.</p>
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      <p className={HINT}>Resolving resumes the project. It never creates a refund. Money moves only through its own deliberate step.</p>
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
       <div><Button type="submit" size="sm" loading={loading} disabled={loading || resolution.trim().length === 0}>Resolve dispute</Button></div>
     </form>
   );

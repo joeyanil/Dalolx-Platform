@@ -81,12 +81,12 @@ export function ConversationActionsMenu({
         onClick={() => setOpen((v) => !v)}
         aria-label="Conversation actions"
         aria-expanded={open}
-        className="flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-background dark:text-text-secondary-dark dark:hover:bg-surface-dark-raised"
+        className="flex h-9 w-9 items-center justify-center rounded-md text-dash-text-2 hover:bg-dash-soft"
       >
         <MoreVertical className="h-4 w-4" aria-hidden="true" />
       </button>
       {open && (
-        <div className="absolute right-0 top-10 z-20 w-56 overflow-hidden rounded-md border border-border-subtle bg-surface py-1 shadow-md dark:border-border-subtle-dark dark:bg-surface-dark">
+        <div className="absolute right-0 top-10 z-20 w-56 overflow-hidden rounded-md border border-dash-line bg-dash-card py-1 shadow-md ">
           {conversationType === "direct" && !viewerHasLeft && (
             <MenuItem icon={LogOut} label="Leave conversation" onClick={() => setConfirm("leave")} />
           )}
@@ -128,7 +128,7 @@ export function ConversationActionsMenu({
           </>
         }
       >
-        <p className="text-body-sm text-text-secondary dark:text-text-secondary-dark">
+        <p className="text-body-sm text-dash-text-2">
           This hides the conversation from your inbox. You can rejoin any time from your archived conversations, and new messages will bring it back automatically.
         </p>
       </Dialog>
@@ -147,7 +147,7 @@ export function ConversationActionsMenu({
           </>
         }
       >
-        <p className="text-body-sm text-text-secondary dark:text-text-secondary-dark">
+        <p className="text-body-sm text-dash-text-2">
           Archiving closes this conversation to new messages for both of you. This can&rsquo;t be undone.
         </p>
       </Dialog>
@@ -170,7 +170,7 @@ export function ConversationActionsMenu({
           </>
         }
       >
-        <p className="text-body-sm text-text-secondary dark:text-text-secondary-dark">
+        <p className="text-body-sm text-dash-text-2">
           Neither of you will be able to send messages to the other. You can unblock them from this menu at any time.
         </p>
       </Dialog>
@@ -197,8 +197,8 @@ function MenuItem({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "flex w-full items-center gap-2.5 px-3 py-2 text-left text-body-sm hover:bg-background disabled:opacity-50 dark:hover:bg-surface-dark-raised",
-        destructive ? "text-error" : "text-text-primary dark:text-text-primary-dark"
+        "flex w-full items-center gap-2.5 px-3 py-2 text-left text-body-sm hover:bg-dash-soft disabled:opacity-50 ",
+        destructive ? "text-dash-crit" : "text-dash-text"
       )}
     >
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />

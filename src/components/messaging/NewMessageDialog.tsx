@@ -5,7 +5,7 @@ import { Button } from "@/components/foundations/Button";
 import { Dialog } from "@/components/foundations/Dialog";
 import type { DirectMessageTarget } from "@/server/messaging/direct-targets";
 
-const TEXT = "text-body-sm text-text-secondary dark:text-text-secondary-dark";
+const TEXT = "text-body-sm text-dash-text-2";
 
 /**
  * "New message" picker. `targets` is computed on the server from the same rule the API enforces, so this is never a user directory;
@@ -47,27 +47,27 @@ export function NewMessageDialog({ targets, basePath }: { targets: DirectMessage
           <p className={TEXT}>You can message people who work with you on a project. Once someone is assigned to one of your projects, they will appear here.</p>
         ) : (
           <div className="flex flex-col gap-3">
-            <label htmlFor="new-message-search" className="text-body-sm font-medium text-text-primary dark:text-text-primary-dark">Find a person</label>
+            <label htmlFor="new-message-search" className="text-body-sm font-medium text-dash-text">Find a person</label>
             <input
               id="new-message-search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="rounded-md border border-border-subtle bg-surface px-3 py-2 text-body-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark"
+              className="min-h-[44px] rounded-xl border border-dash-line bg-dash-card px-3 py-2 text-body-sm text-dash-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent "
             />
             {shown.length === 0 ? (
               <p className={TEXT}>No one matches that name.</p>
             ) : (
-              <ul className="flex max-h-72 flex-col divide-y divide-border-subtle overflow-y-auto dark:divide-border-subtle-dark" aria-label="People you can message">
+              <ul className="flex max-h-72 flex-col divide-y divide-dash-line/60 overflow-y-auto " aria-label="People you can message">
                 {shown.map((t) => (
                   <li key={t.userId}>
                     <button
                       type="button"
                       disabled={pending !== null}
                       onClick={() => start(t.userId)}
-                      className="flex w-full flex-col items-start gap-0.5 px-1 py-3 text-left hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60 dark:hover:bg-surface-muted-dark"
+                      className="flex min-h-[56px] w-full flex-col items-start justify-center gap-0.5 rounded-lg px-2 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-dash-soft active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent disabled:opacity-60 "
                     >
-                      <span className="text-body-sm font-medium text-text-primary dark:text-text-primary-dark">{t.name}</span>
-                      <span className="text-caption text-text-tertiary">{[t.roleLabel, t.projects.join(", ")].filter(Boolean).join(" · ")}</span>
+                      <span className="text-body-sm font-medium text-dash-text">{t.name}</span>
+                      <span className="text-caption text-dash-text-3">{[t.roleLabel, t.projects.join(", ")].filter(Boolean).join(" · ")}</span>
                     </button>
                   </li>
                 ))}
@@ -75,7 +75,7 @@ export function NewMessageDialog({ targets, basePath }: { targets: DirectMessage
             )}
           </div>
         )}
-        {error && <p role="alert" className="mt-3 text-caption text-error">{error}</p>}
+        {error && <p role="alert" className="mt-3 text-caption text-dash-crit">{error}</p>}
       </Dialog>
     </>
   );

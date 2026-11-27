@@ -10,7 +10,8 @@ insert into organization_members (organization_id, user_id, org_role) values
   ('37000000-0000-0000-0000-0000000000a1','37000000-0000-0000-0000-000000000001','org_admin'),
   ('37000000-0000-0000-0000-0000000000a1','37000000-0000-0000-0000-000000000002','project_contact'),
   ('37000000-0000-0000-0000-0000000000a2','37000000-0000-0000-0000-000000000003','org_admin');
-insert into profiles (id, full_name) values ('37000000-0000-0000-0000-000000000001','Admin A') on conflict do nothing;
+insert into profiles (id, full_name) values ('37000000-0000-0000-0000-000000000001','Admin A') on conflict do nothing
+  on conflict (id) do update set full_name = excluded.full_name;
 insert into projects (id, organization_id, title, status, commercial_model, delivery_model) values
   ('37000000-0000-0000-0000-0000000000b1','37000000-0000-0000-0000-0000000000a1','A-early','submitted','fixed_project','build_and_handoff'),
   ('37000000-0000-0000-0000-0000000000b2','37000000-0000-0000-0000-0000000000a1','A-live','milestone_review','fixed_project','build_and_handoff'),

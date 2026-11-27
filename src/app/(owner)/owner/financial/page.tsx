@@ -1,12 +1,15 @@
 import { createServerSupabaseClient } from "@/server/supabase/server-client";
 import { PageHeader } from "@/components/dashboard/PageHeader";
-import { Card } from "@/components/foundations/Card";
-import { StatusBadge } from "@/components/foundations/StatusBadge";
+import { KpiCard } from "@/components/dashboard/ui/KpiCard";
+import { SectionHeader } from "@/components/dashboard/ui/SectionHeader";
+import { DataTable } from "@/components/dashboard/ui/DataTable";
+import { formatDate, formatMoney } from "@/lib/project-status";
 import { EmptyState } from "@/components/foundations/EmptyState";
+import type { Tone } from "@/lib/project-status";
 import { ExportCsvLink } from "@/components/dashboard/ExportCsvLink";
-import { DollarSign } from "lucide-react";
+import { DollarSign, FileClock, Undo2 } from "lucide-react";
 
-const INVOICE_TONE: Record<string, "neutral" | "success" | "warning" | "error" | "info"> = {
+const INVOICE_TONE: Record<string, Tone> = {
   issued: "warning",
   partially_paid: "warning",
   paid: "success",
@@ -29,7 +32,8 @@ export default async function OwnerFinancialReportingPage() {
       .order("due_at", { ascending: true }),
     supabase
       .from("refunds")
-      .select("id, amount, reason, created_at, payments(currency, projects(title))")
+      // A payment belongs to a project through the invoices it was allocated to (payments has no project_id of its own).
+      .select("id, amount, reason, created_at, payments(currency, payment_allocations(invoices(projects(title))))")
       .order("created_at", { ascending: false })
       .limit(50),
   ]);
@@ -46,98 +50,84 @@ export default async function OwnerFinancialReportingPage() {
     refundTotalByCurrency.set(currency, (refundTotalByCurrency.get(currency) ?? 0) + Number(r.amount));
   }
 
+  const outstandingByCurrency = new Map<string, number>();
+  for (const i of outstandingInvoices ?? []) outstandingByCurrency.set(i.currency, (outstandingByCurrency.get(i.currency) ?? 0) + Number(i.amount));
+  const money = (m: Map<string, number>) => (m.size === 0 ? "None yet" : [...m.entries()].map(([c, a]) => formatMoney(a, c)).join(" · "));
+
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Financial reporting" description="Revenue, outstanding invoices, and refund history." actions={<ExportCsvLink href="/api/financial/export" />} />
+      <PageHeader title="Financial reporting" description="What came in, what is still owed, and what went back out. Each currency is shown on its own and never converted." actions={<ExportCsvLink href="/api/financial/export" />} />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Card>
-          <div className="flex items-center gap-2 text-text-tertiary">
-            <DollarSign className="h-4 w-4" aria-hidden="true" />
-            <p className="text-caption">Verified revenue</p>
-          </div>
-          {revenueByCurrency.size === 0 ? (
-            <p className="mt-2 text-body-sm text-text-tertiary">No verified payments yet.</p>
-          ) : (
-            <div className="mt-2 flex flex-col gap-1">
-              {[...revenueByCurrency.entries()].map(([currency, amount]) => (
-                <p key={currency} className="text-h3 font-semibold text-text-primary dark:text-text-primary-dark">
-                  {amount.toLocaleString(undefined, { style: "currency", currency })}
-                </p>
-              ))}
-            </div>
-          )}
-        </Card>
-        <Card>
-          <p className="text-caption text-text-tertiary">Refunded (last 50)</p>
-          {refundTotalByCurrency.size === 0 ? (
-            <p className="mt-2 text-body-sm text-text-tertiary">No refunds issued.</p>
-          ) : (
-            <div className="mt-2 flex flex-col gap-1">
-              {[...refundTotalByCurrency.entries()].map(([currency, amount]) => (
-                <p key={currency} className="text-h3 font-semibold text-text-primary dark:text-text-primary-dark">
-                  {amount.toLocaleString(undefined, { style: "currency", currency })}
-                </p>
-              ))}
-            </div>
-          )}
-        </Card>
+      <div className="clay-stagger grid gap-4 sm:grid-cols-3">
+        <KpiCard label="Verified revenue" value={<span className="text-h3">{money(revenueByCurrency)}</span>} icon={<DollarSign className="h-5 w-5" />} hint="Payments a team member verified" />
+        <KpiCard label="Invoiced, not yet paid" value={<span className="text-h3">{money(outstandingByCurrency)}</span>} icon={<FileClock className="h-5 w-5" />} hint={`${outstandingInvoices?.length ?? 0} open invoices`} tone={(outstandingInvoices?.length ?? 0) > 0 ? "attention" : "default"} />
+        <KpiCard label="Refunded (last 50)" value={<span className="text-h3">{money(refundTotalByCurrency)}</span>} icon={<Undo2 className="h-5 w-5" />} hint={`${refunds?.length ?? 0} refunds`} />
       </div>
 
-      <div>
-        <h2 className="text-h4 font-medium text-text-primary dark:text-text-primary-dark">Outstanding invoices</h2>
+      <section>
+        <SectionHeader title="Outstanding invoices" hint="Oldest due date first" />
         {!outstandingInvoices || outstandingInvoices.length === 0 ? (
-          <div className="mt-4">
-            <EmptyState title="No outstanding invoices" description="Issued or partially-paid invoices will show up here." />
-          </div>
+          <EmptyState title="No outstanding invoices" description="Everything issued has been paid. An invoice appears here the moment it is issued and stays until it is settled." />
         ) : (
-          <div className="mt-4 divide-y divide-border-subtle border-t border-border-subtle dark:divide-border-subtle-dark dark:border-border-subtle-dark">
-            {outstandingInvoices.map((inv) => (
-              <div key={inv.id} className="flex items-center justify-between gap-4 py-3">
-                <div>
-                  <p className="text-body-sm font-medium text-text-primary dark:text-text-primary-dark">
-                    {(inv.projects as unknown as { title: string } | null)?.title ?? "—"}
-                  </p>
-                  <p className="text-caption text-text-tertiary">
-                    {Number(inv.amount).toLocaleString(undefined, { style: "currency", currency: inv.currency })}
-                    {inv.due_at && <> · due {new Date(inv.due_at).toLocaleDateString()}</>}
-                  </p>
-                </div>
-                <StatusBadge label={inv.status.replace(/_/g, " ")} tone={INVOICE_TONE[inv.status] ?? "neutral"} />
-              </div>
-            ))}
-          </div>
+          <DataTable
+            caption="Outstanding invoices"
+            pageSize={10}
+            columns={[
+              { key: "project", label: "Project", sortable: true },
+              { key: "amount", label: "Amount", sortable: true, align: "right", mono: true },
+              { key: "due", label: "Due", sortable: true },
+              { key: "status", label: "Status", sortable: true },
+            ]}
+            rows={outstandingInvoices.map((inv) => ({
+              id: inv.id as string,
+              cells: {
+                project: { text: (inv.projects as unknown as { title: string } | null)?.title ?? "-" },
+                amount: { text: formatMoney(Number(inv.amount), inv.currency), sort: Number(inv.amount) },
+                due: { text: inv.due_at ? formatDate(inv.due_at) : "", sort: inv.due_at ? Date.parse(inv.due_at) : 0 },
+                status: { text: inv.status.replace(/_/g, " "), badge: INVOICE_TONE[inv.status] ?? "neutral" },
+              },
+            }))}
+            filterKey="status"
+            filterLabel="Filter by status"
+            sortKey="due"
+            sortDir="asc"
+            emptyText="No invoices match."
+          />
         )}
-      </div>
+      </section>
 
-      <div>
-        <h2 className="text-h4 font-medium text-text-primary dark:text-text-primary-dark">Refund history</h2>
+      <section>
+        <SectionHeader title="Refund history" hint="Latest 50" />
         {!refunds || refunds.length === 0 ? (
-          <div className="mt-4">
-            <EmptyState title="No refunds issued" description="Refunds will show up here once one is issued against a payment." />
-          </div>
+          <EmptyState title="No refunds issued" description="No money has gone back to a client. A refund shows here with its reason once a founder issues one." />
         ) : (
-          <div className="mt-4 divide-y divide-border-subtle border-t border-border-subtle dark:divide-border-subtle-dark dark:border-border-subtle-dark">
-            {refunds.map((r) => {
-              const payment = r.payments as unknown as { currency: string; projects: { title: string } | null } | null;
-              return (
-                <div key={r.id} className="flex items-center justify-between gap-4 py-3">
-                  <div>
-                    <p className="text-body-sm font-medium text-text-primary dark:text-text-primary-dark">{payment?.projects?.title ?? "—"}</p>
-                    <p className="text-caption text-text-tertiary">{r.reason}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-body-sm font-medium text-text-primary dark:text-text-primary-dark">
-                      {Number(r.amount).toLocaleString(undefined, { style: "currency", currency: payment?.currency ?? "USD" })}
-                    </p>
-                    <p className="text-caption text-text-tertiary">{new Date(r.created_at).toLocaleDateString()}</p>
-                  </div>
-                </div>
-              );
+          <DataTable
+            caption="Refund history"
+            pageSize={10}
+            columns={[
+              { key: "when", label: "Date", sortable: true },
+              { key: "project", label: "Project", sortable: true },
+              { key: "amount", label: "Amount", sortable: true, align: "right", mono: true },
+              { key: "reason", label: "Reason" },
+            ]}
+            rows={refunds.map((r) => {
+              const payment = r.payments as unknown as { currency: string; payment_allocations: { invoices: { projects: { title: string } | null } | null }[] } | null;
+              return {
+                id: r.id as string,
+                cells: {
+                  when: { text: formatDate(r.created_at), sort: Date.parse(r.created_at) },
+                  project: { text: payment?.payment_allocations?.[0]?.invoices?.projects?.title ?? "-" },
+                  amount: { text: formatMoney(Number(r.amount), payment?.currency ?? "USD"), sort: Number(r.amount) },
+                  reason: { text: r.reason ?? "" },
+                },
+              };
             })}
-          </div>
+            sortKey="when"
+            sortDir="desc"
+            emptyText="No refunds match."
+          />
         )}
-      </div>
+      </section>
     </div>
   );
 }

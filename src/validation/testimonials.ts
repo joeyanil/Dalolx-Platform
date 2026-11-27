@@ -5,7 +5,7 @@ export const testimonialQuote = z.string().trim().min(10).max(600);
 
 /** POST /api/testimonials — a client member shares feedback on a completed project. `organization_id` is never accepted: it comes from the project. */
 export const submitTestimonialSchema = z.object({
-  projectId: z.string().uuid(),
+  projectId: z.guid(),
   quote: testimonialQuote,
   authorName: z.string().trim().min(2).max(80),
   authorTitle: z.string().trim().max(80).optional().transform((v) => (v ? v : undefined)),
@@ -16,4 +16,4 @@ export const submitTestimonialSchema = z.object({
 /** PATCH /api/testimonials/:id — founder/owner edits the published wording. */
 export const editTestimonialSchema = z.object({ quote: testimonialQuote });
 
-export const testimonialIdSchema = z.object({ id: z.string().uuid() });
+export const testimonialIdSchema = z.object({ id: z.guid() });

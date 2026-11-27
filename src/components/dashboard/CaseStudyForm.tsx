@@ -5,9 +5,9 @@ import { Button } from "@/components/foundations/Button";
 import { suggestSlug } from "@/validation/portfolio";
 
 const FIELD =
-  "rounded-md border border-border-subtle bg-surface px-3 py-2 text-body-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark";
-const LABEL = "text-body-sm font-medium text-text-primary dark:text-text-primary-dark";
-const HINT = "text-caption text-text-secondary dark:text-text-secondary-dark";
+  "min-h-[44px] rounded-xl border border-dash-line bg-dash-card px-3 py-2 text-body-sm text-dash-text placeholder:text-dash-text-3 transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent ";
+const LABEL = "text-body-sm font-medium text-dash-text";
+const HINT = "text-caption text-dash-text-2";
 
 export interface CaseStudyInitial {
   id: string;
@@ -95,22 +95,22 @@ export function CaseStudyForm({ initial, completedProjects }: { initial?: CaseSt
     <form onSubmit={submit} className="flex max-w-2xl flex-col gap-4" aria-label={editing ? "Edit case study" : "New case study"}>
       <div className="flex flex-col gap-1">
         <label htmlFor="cs-title" className={LABEL}>Title</label>
-        <input id="cs-title" required minLength={3} maxLength={120} value={title} onChange={(e) => onTitle(e.target.value)} className={FIELD} />
+        <input id="cs-title" required minLength={3} maxLength={120} value={title} onChange={(e) => onTitle(e.target.value)} placeholder="e.g. Ordering app for a Bole bakery" className={FIELD} />
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="cs-slug" className={LABEL}>Web address (slug)</label>
-        <input id="cs-slug" required minLength={3} maxLength={80} value={slug} onChange={(e) => { setSlugTouched(true); setSlug(e.target.value.toLowerCase()); }} aria-describedby="cs-slug-hint" className={FIELD} />
-        <span id="cs-slug-hint" className={HINT}>/portfolio/{slug || "…"} — lowercase letters, numbers and single hyphens.</span>
+        <input id="cs-slug" required minLength={3} maxLength={80} value={slug} onChange={(e) => { setSlugTouched(true); setSlug(e.target.value.toLowerCase()); }} aria-describedby="cs-slug-hint" placeholder="filled in from the title" className={FIELD} />
+        <span id="cs-slug-hint" className={HINT}>/portfolio/{slug || "…"}, lowercase letters, numbers and single hyphens.</span>
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="cs-summary" className={LABEL}>Summary</label>
-        <textarea id="cs-summary" rows={3} maxLength={300} value={summary} onChange={(e) => setSummary(e.target.value)} aria-describedby="cs-summary-count" className={FIELD} />
+        <textarea id="cs-summary" rows={3} maxLength={300} value={summary} onChange={(e) => setSummary(e.target.value)} aria-describedby="cs-summary-count" placeholder="One or two sentences a visitor reads first." className={FIELD} />
         <span id="cs-summary-count" className={HINT}>{summary.trim().length}/300</span>
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="cs-description" className={LABEL}>Description</label>
-        <textarea id="cs-description" rows={10} maxLength={6000} value={description} onChange={(e) => setDescription(e.target.value)} aria-describedby="cs-description-count" className={FIELD} />
-        <span id="cs-description-count" className={HINT}>{description.trim().length}/6000 — plain text; a blank line starts a new paragraph.</span>
+        <textarea id="cs-description" rows={10} maxLength={6000} value={description} onChange={(e) => setDescription(e.target.value)} aria-describedby="cs-description-count" placeholder="What the client needed, what we built, and what changed for them." className={FIELD} />
+        <span id="cs-description-count" className={HINT}>{description.trim().length}/6000, plain text; a blank line starts a new paragraph.</span>
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="cs-source" className={LABEL}>Source project (optional)</label>
@@ -118,28 +118,28 @@ export function CaseStudyForm({ initial, completedProjects }: { initial?: CaseSt
           <option value="">None</option>
           {completedProjects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
         </select>
-        <span className={HINT}>Only completed projects can be linked.</span>
+        <span className={HINT}>{completedProjects.length === 0 ? "No project is marked completed yet, so there is nothing to link. You can still write the case study." : "Only completed projects can be linked."}</span>
       </div>
 
-      <fieldset className="flex flex-col gap-2 rounded-md border border-border-subtle p-3 dark:border-border-subtle-dark">
+      <fieldset className="clay-soft flex flex-col gap-2 rounded-2xl border border-dash-line p-4">
         <legend className={LABEL}>Visibility</legend>
         <label className="flex items-start gap-2">
           <input type="checkbox" checked={publish} onChange={(e) => { setPublish(e.target.checked); setConfirmedReal(false); }} className="mt-1" />
-          <span className="text-body-sm text-text-primary dark:text-text-primary-dark">Show this case study on the public website</span>
+          <span className="text-body-sm text-dash-text">Show this case study on the public website</span>
         </label>
         {needsConfirm && (
           <label className="flex items-start gap-2">
             <input type="checkbox" checked={confirmedReal} onChange={(e) => setConfirmedReal(e.target.checked)} className="mt-1" />
-            <span className="text-body-sm text-text-primary dark:text-text-primary-dark">This describes real delivered work and the client agrees to it being shown.</span>
+            <span className="text-body-sm text-dash-text">This describes real delivered work and the client agrees to it being shown.</span>
           </label>
         )}
         {!publish && <p className={HINT}>Private: only founders can see it.</p>}
       </fieldset>
 
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
-      {saved && <p role="status" className={HINT}>Saved.</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
+      {saved && <p role="status" className="clay-rise text-body-sm font-medium text-dash-good">Saved.</p>}
       <div>
-        <Button type="submit" size="sm" loading={loading} disabled={loading || !valid}>
+        <Button type="submit" loading={loading} disabled={loading || !valid}>
           {editing ? (visibilityChanged && publish ? "Save and publish" : "Save changes") : publish ? "Create and publish" : "Create case study"}
         </Button>
       </div>

@@ -7,7 +7,7 @@ import { toSafeApiError } from "@/lib/safe-api-error";
 import { inviteOrganizationMemberSchema } from "@/validation/organizations";
 import { z } from "zod";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 // 03_API_CONTRACTS.md §2 — "invites a co-worker into the same client org."
 // Was an empty stub directory. All the actual authorization (org_admin of

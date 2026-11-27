@@ -66,7 +66,7 @@ export const createInvitationSchema = z.object({
 });
 
 export const acceptInvitationSchema = z.object({
-  token: z.string().uuid(),
+  token: z.guid(),
 });
 
 // GET/PATCH /api/system-settings (blueprint §7, resolving the [NEEDS

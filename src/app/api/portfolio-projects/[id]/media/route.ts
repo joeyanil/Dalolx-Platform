@@ -23,7 +23,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   if (!portfolioIdSchema.safeParse({ id }).success) return NextResponse.json({ error: "invalid id" }, { status: 400 });
   const parsed = addMediaSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "choose an image and describe it (alt text, 1–160 characters)" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "choose an image and describe it (alt text, 1-160 characters)" }, { status: 400 });
 
   const { data: mediaId, error } = await admin.rpc("fn_add_portfolio_media", {
     p_actor: user.id, p_portfolio_id: id, p_file_id: parsed.data.fileId, p_alt: parsed.data.altText,
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       { test: /upload is not finished/i, status: 409, message: "the upload is not finished yet" },
       { test: /already used/i, status: 409, message: "that image is already used by a case study" },
       { test: /at most 8/i, status: 409, message: "a case study can have at most 8 images" },
-      { test: /alt text/i, status: 400, message: "alt text must be 1–160 characters" },
+      { test: /alt text/i, status: 400, message: "alt text must be 1-160 characters" },
     ]);
     return NextResponse.json({ error: safe.error }, { status: safe.status });
   }

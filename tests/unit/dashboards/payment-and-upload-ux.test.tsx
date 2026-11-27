@@ -38,8 +38,8 @@ describe("PaymentVerifyActions — two-step verify (09 §3)", () => {
     const group = screen.getByRole("group");
     expect(within(group).getByText("Acme")).toBeInTheDocument();
     expect(within(group).getByText("TX123")).toBeInTheDocument();
-    expect(within(group).getByText("$50.00").className).toContain("text-error");
-    expect(within(group).getByText("$500.00").className).not.toContain("text-error");
+    expect(within(group).getByText("$50.00").className).toContain("text-dash-crit");
+    expect(within(group).getByText("$500.00").className).not.toContain("text-dash-crit");
   });
   it("Cancel backs out without any request", async () => {
     render(<PaymentVerifyActions paymentId="pay-1" summary={summary} />);

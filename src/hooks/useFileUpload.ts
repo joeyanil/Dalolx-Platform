@@ -43,7 +43,7 @@ export function useFileUpload() {
         headers: { "Content-Type": file.type },
         body: file,
       });
-      if (!putRes.ok) throw new Error("upload to storage failed — check your connection and try again");
+      if (!putRes.ok) throw new Error("The upload didn't finish. Check your connection and try again.");
 
       const completeRes = await fetch(`/api/files/${urlData.fileId}/complete`, { method: "POST" });
       const completeData = await completeRes.json().catch(() => ({}));

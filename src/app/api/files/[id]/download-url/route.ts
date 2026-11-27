@@ -3,7 +3,7 @@ import { createServerSupabaseClient } from "@/server/supabase/server-client";
 import { createDownloadUrl } from "@/server/files/presign";
 import { z } from "zod";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 
 // Invariant 8: authorization is entirely RLS-carried — the per-request
 // (not admin) client is used deliberately here, so `files_read`'s policy

@@ -17,7 +17,6 @@ const INTENTIONALLY_ROUTELESS = new Set([
   "POST /api/payments/:x/proof",       // the proof is created together with the payment (footnote no-proof-route)
   "PATCH /api/quotes/:x/items",        // quote items are edited through the draft-version flow (footnote on the row)
   "GET /api/organizations/:x",         // served by Server Components (footnote no-route-ssr)
-  "POST /api/organizations",           // done inside registration (footnote no-route-ssr)
   "GET /api/audit-logs",               // served by the audit page; export has its own route (footnote no-route-ssr)
 ]);
 

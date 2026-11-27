@@ -1,10 +1,5 @@
-import { Skeleton } from "@/components/foundations/Skeleton";
+import { PageSkeleton } from "@/components/foundations/PageSkeleton";
 
 export default function NewProjectLoading() {
-  return (
-    <div className="flex flex-col gap-8">
-      <Skeleton className="h-8 w-40" />
-      <Skeleton className="h-96" />
-    </div>
-  );
+  return <PageSkeleton variant="form" />;
 }

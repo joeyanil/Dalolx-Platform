@@ -71,28 +71,28 @@ export function SettingsForm() {
         body: JSON.stringify({ channel: "email", eventType, enabled: nextEnabled }),
       });
     } catch {
-      setPrefError("a preference didn't save — try again");
+      setPrefError("That preference didn't save. Please try again.");
     }
   }
 
   return (
     <div className="flex flex-col gap-8">
       <Card>
-        <h2 className="mb-1 text-h4 font-medium text-text-primary dark:text-text-primary-dark">Email notifications</h2>
-        <p className="mb-4 text-body-sm text-text-secondary dark:text-text-secondary-dark">
+        <h2 className="mb-1 text-h4 font-medium text-dash-text">Email notifications</h2>
+        <p className="mb-4 text-body-sm text-dash-text-2">
           In-app notifications always appear in your notification bell. Choose which ones also send an email.
         </p>
-        {prefError && <p role="alert" className="mb-3 text-body-sm text-error">{prefError}</p>}
-        <div className="divide-y divide-border-subtle dark:divide-border-subtle-dark">
+        {prefError && <p role="alert" className="mb-3 text-body-sm text-dash-crit">{prefError}</p>}
+        <div className="divide-y divide-dash-line/60">
           {EVENT_TYPES.map((et) => (
             <label key={et.value} className="flex items-center justify-between py-3">
-              <span className="text-body text-text-primary dark:text-text-primary-dark">{et.label}</span>
+              <span className="text-body text-dash-text">{et.label}</span>
               <input
                 type="checkbox"
                 checked={preferences ? isEmailEnabled(et.value) : true}
                 disabled={!preferences}
                 onChange={() => toggleEmailPreference(et.value)}
-                className="h-5 w-5 rounded border-border-strong accent-action dark:border-border-strong-dark"
+                className="h-5 w-5 rounded border-dash-line accent-action "
               />
             </label>
           ))}

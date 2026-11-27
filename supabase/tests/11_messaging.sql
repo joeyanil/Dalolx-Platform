@@ -41,7 +41,8 @@ insert into project_members (project_id, user_id, role_on_project) values
   ('11000000-0000-0000-0000-0000000000b1','11000000-0000-0000-0000-000000000004','lead');
 insert into profiles (id, full_name) values
   ('11000000-0000-0000-0000-000000000004','Team PM'),
-  ('11000000-0000-0000-0000-000000000003','Client B1');
+  ('11000000-0000-0000-0000-000000000003','Client B1')
+  on conflict (id) do update set full_name = excluded.full_name;
 
 -- ---------------------------------------------------------------------------
 -- Auto-creation (§4)

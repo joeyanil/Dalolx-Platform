@@ -2,8 +2,8 @@ import { z } from "zod";
 
 /** POST /api/disputes — open a dispute on a project (Master Spec §13). */
 export const openDisputeSchema = z.object({
-  projectId: z.string().uuid(),
-  milestoneId: z.string().uuid().optional(),
+  projectId: z.guid(),
+  milestoneId: z.guid().optional(),
   reason: z.string().trim().min(1).max(500),
   description: z.string().trim().max(2000).optional(),
 });

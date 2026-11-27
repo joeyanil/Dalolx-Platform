@@ -25,11 +25,12 @@ export default async function ClientMessagesPage({ searchParams }: { searchParam
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Messages"
+        description={conversations.length === 0 ? "Your conversations with the team will live here." : "Talk to the people building your project. Everything stays on the record."}
         actions={
           <div className="flex items-center gap-4">
           <Link
             href={showAll ? "/dashboard/messages" : "/dashboard/messages?show=all"}
-            className="text-body-sm font-medium text-accent-text hover:underline dark:text-accent-text-dark"
+            className="inline-flex min-h-[44px] items-center text-body-sm font-semibold text-dash-accent hover:underline"
           >
             {showAll ? "Show active only" : "Show archived & left"}
           </Link>
@@ -42,7 +43,7 @@ export default async function ClientMessagesPage({ searchParams }: { searchParam
         <EmptyState
           icon={<MessageSquare className="h-6 w-6" />}
           title={showAll ? "No conversations" : "No conversations yet"}
-          description="Once your project is underway, you'll be able to message the team here."
+          description="When your project is underway, a conversation with the team opens here automatically. You can also start one yourself with the New message button."
         />
       ) : (
         <ConversationList conversations={conversations} basePath="/dashboard/messages" />

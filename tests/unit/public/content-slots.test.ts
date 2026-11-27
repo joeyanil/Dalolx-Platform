@@ -14,6 +14,11 @@ describe("founders content slot", () => {
     const shape = (f: (typeof FOUNDERS)[number]) => [Boolean(f.title), Boolean(f.department), Boolean(f.icon), Boolean(f.bio), Boolean(f.photo)].join();
     expect(new Set(FOUNDERS.map(shape)).size).toBe(1);
   });
+  it("lists the same number of responsibility tags for each founder", () => {
+    const counts = FOUNDERS.map((f) => f.leads?.length ?? 0);
+    expect(counts[0]).toBeGreaterThan(0);
+    expect(new Set(counts).size).toBe(1);
+  });
   it("every listed founder is complete and any photo file really exists", () => {
     for (const f of FOUNDERS) {
       expect(f.name.trim()).not.toBe("");

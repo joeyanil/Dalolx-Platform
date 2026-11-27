@@ -9,7 +9,7 @@ on conflict do nothing;
 insert into profiles (id, full_name) values
   ('42000000-0000-0000-0000-000000000001','Owner'), ('42000000-0000-0000-0000-000000000002','Founder'), ('42000000-0000-0000-0000-000000000003','Founder Two'), ('42000000-0000-0000-0000-000000000004','Admin'), ('42000000-0000-0000-0000-000000000005','Engineer'),
   ('42000000-0000-0000-0000-000000000006','Client One'), ('42000000-0000-0000-0000-000000000007','Client Two'), ('42000000-0000-0000-0000-000000000008','Deleted Client')
-on conflict (id) do nothing;
+on conflict (id) do update set full_name = excluded.full_name;
 update profiles set anonymized_at = now() where id = '42000000-0000-0000-0000-000000000008';
 insert into system_owners (user_id, bootstrap) values ('42000000-0000-0000-0000-000000000001', true);
 insert into user_roles (user_id, role_id, approved_by) select u.id::uuid, r.id, '42000000-0000-0000-0000-000000000001' from (values

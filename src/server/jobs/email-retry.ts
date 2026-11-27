@@ -46,7 +46,7 @@ export async function runEmailRetry(admin: SupabaseClient): Promise<{ result: Em
     if ((count ?? 0) === 0) {
       alerts.push({
         eventType: "system.email_misconfigured",
-        title: "Email provider is rejecting messages — check configuration",
+        title: "Email provider is rejecting messages, check configuration",
         body: "The email provider refused messages with an authorization/domain error (API key or sender domain). No notification emails are being delivered until this is fixed; in-app notifications still work. Queued emails retry automatically.",
       });
     }

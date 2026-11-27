@@ -37,13 +37,13 @@ export function DeleteAccountPanel() {
   }
 
   if (stage === "done") {
-    return <Card><p role="status" className="text-body text-text-primary dark:text-text-primary-dark">Your account has been deleted. You will be redirected.</p></Card>;
+    return <Card><p role="status" className="text-body text-dash-text">Your account has been deleted. You will be redirected.</p></Card>;
   }
 
   return (
     <Card>
-      <h2 className="mb-1 text-h4 font-medium text-error">Delete account</h2>
-      <p className="mb-4 text-body-sm text-text-secondary dark:text-text-secondary-dark">
+      <h2 className="mb-1 text-h4 font-medium text-dash-crit">Delete account</h2>
+      <p className="mb-4 text-body-sm text-dash-text-2">
         This removes your personal details and permanently blocks sign-in. It cannot be undone. Contracts, payments and other records
         we are required to keep stay on file, no longer linked to your name.
       </p>
@@ -51,7 +51,7 @@ export function DeleteAccountPanel() {
       {stage === "password" && (
         <form onSubmit={reauth} className="flex flex-col gap-4">
           <Input label="Confirm your password to continue" name="deletePassword" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-          {error && <p role="alert" className="text-body-sm text-error">{error}</p>}
+          {error && <p role="alert" className="text-body-sm text-dash-crit">{error}</p>}
           <div className="flex gap-2">
             <Button type="submit" variant="secondary" loading={loading}>Continue</Button>
             <Button type="button" variant="ghost" onClick={() => { setStage("closed"); setError(null); }}>Cancel</Button>
@@ -61,7 +61,7 @@ export function DeleteAccountPanel() {
       {stage === "confirm" && (
         <div className="flex flex-col gap-4">
           <Input label='Type DELETE to confirm' name="typedConfirm" value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
-          {error && <p role="alert" className="text-body-sm text-error">{error}</p>}
+          {error && <p role="alert" className="text-body-sm text-dash-crit">{error}</p>}
           <div className="flex gap-2">
             <Button variant="destructive" loading={loading} disabled={typed !== "DELETE" || loading} onClick={deleteNow}>Permanently delete my account</Button>
             <Button variant="ghost" onClick={() => { setStage("closed"); setTyped(""); setError(null); }}>Cancel</Button>

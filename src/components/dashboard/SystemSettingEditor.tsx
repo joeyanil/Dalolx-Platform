@@ -36,15 +36,16 @@ export function SystemSettingEditor({ settingKey, initialValue }: { settingKey: 
   }
 
   return (
-    <div className="flex items-start gap-2">
+    <div className="flex w-full flex-wrap items-start gap-2 sm:w-auto sm:flex-nowrap">
       <input
+        aria-label={`Value for ${settingKey}`}
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        className="h-9 w-48 rounded-md border border-border-subtle bg-surface px-2 font-mono text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark"
+        className="h-11 w-full min-w-0 rounded-md sm:w-48 border border-dash-line bg-dash-card px-2 font-mono text-caption text-dash-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent "
       />
-      <Button size="sm" variant="secondary" loading={saving} onClick={handleSave}>Save</Button>
-      {saved && <span className="self-center text-caption text-success">Saved</span>}
-      {error && <span className="self-center text-caption text-error">{error}</span>}
+      <Button size="sm" variant="secondary" loading={saving} onClick={handleSave} aria-label={`Save ${settingKey}`}>Save</Button>
+      {saved && <span className="self-center text-caption text-dash-good">Saved</span>}
+      {error && <span className="self-center text-caption text-dash-crit">{error}</span>}
     </div>
   );
 }

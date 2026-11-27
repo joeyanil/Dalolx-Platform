@@ -3,6 +3,7 @@ import { createAdminClient } from "@/server/supabase/admin-client";
 import { getUserContext } from "@/server/auth/user-context";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { StatusBadge } from "@/components/foundations/StatusBadge";
+import { formatDate } from "@/lib/project-status";
 import { Card } from "@/components/foundations/Card";
 import { SystemSettingEditor } from "@/components/dashboard/SystemSettingEditor";
 import { TransferOwnershipForm } from "@/components/dashboard/TransferOwnershipForm";
@@ -51,17 +52,18 @@ export default async function OwnerSettingsPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="System settings" />
+      <PageHeader title="System settings" description="Platform-wide values that change how the whole product behaves. They apply the moment you save, so change one thing at a time." />
 
-      <div className="divide-y divide-border-subtle border-t border-border-subtle dark:divide-border-subtle-dark dark:border-border-subtle-dark">
+      <div className="clay divide-y divide-dash-line/60">
+        {(settings ?? []).length === 0 && <p className="px-5 py-8 text-center text-body-sm text-dash-text-2">No settings to show.</p>}
         {(settings ?? []).map((s) => (
-          <div key={s.key} className="flex items-center justify-between gap-4 py-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <p className="font-mono text-body-sm text-text-primary dark:text-text-primary-dark">{s.key}</p>
+          <div key={s.key} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:px-5 sm:items-center sm:justify-between sm:gap-4">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="break-all font-mono text-body-sm text-dash-text">{s.key}</p>
                 {s.is_sensitive && <StatusBadge label="owner only" tone="warning" />}
               </div>
-              <p className="mt-0.5 text-caption text-text-tertiary">Updated {new Date(s.updated_at).toLocaleDateString()}</p>
+              <p className="mt-0.5 text-caption text-dash-text-3">Updated {formatDate(s.updated_at)}</p>
             </div>
             <SystemSettingEditor settingKey={s.key} initialValue={JSON.stringify(s.value)} />
           </div>
@@ -70,15 +72,15 @@ export default async function OwnerSettingsPage() {
 
       {ctx?.isOwner && (
         <Card>
-          <h2 className="mb-1 text-h4 font-medium text-text-primary dark:text-text-primary-dark">Transfer ownership</h2>
-          <p className="mb-4 text-body-sm text-text-secondary dark:text-text-secondary-dark">
+          <h2 className="mb-1 text-h4 font-semibold text-dash-text">Transfer ownership</h2>
+          <p className="mb-4 text-body-sm text-dash-text-2">
             Hands sole platform ownership to another team member. Requires your password.
           </p>
           <TransferOwnershipForm candidates={candidates} />
         </Card>
       )}
 
-      <h2 className="text-h3 font-medium text-text-primary dark:text-text-primary-dark">Your account</h2>
+      <h2 className="text-h3 font-semibold text-dash-text">Your account</h2>
       <AccountSections loginNext="/owner/settings" allowDeletion={false} />
     </div>
   );

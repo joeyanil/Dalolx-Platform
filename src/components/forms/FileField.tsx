@@ -30,7 +30,7 @@ export function FileField({ label, hint, error, accept, selectedFileName, upload
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-label font-medium text-text-primary dark:text-text-primary-dark">
+      <label className="text-label font-medium text-dash-text">
         {label}
       </label>
       <input
@@ -62,13 +62,13 @@ export function FileField({ label, hint, error, accept, selectedFileName, upload
       )}
       {selectedFileName ? (
         <div className={cn(
-          "flex items-center gap-2 rounded-md border border-border-subtle bg-background px-3 py-2 text-body-sm text-text-primary",
-          "dark:border-border-subtle-dark dark:bg-surface-dark-raised dark:text-text-primary-dark"
+          "flex items-center gap-2 rounded-md border border-dash-line bg-dash-soft px-3 py-2 text-body-sm text-dash-text",
+          ""
         )}>
-          {uploading ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" /> : <Paperclip className="h-4 w-4 shrink-0 text-text-tertiary" aria-hidden="true" />}
+          {uploading ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" /> : <Paperclip className="h-4 w-4 shrink-0 text-dash-text-3" aria-hidden="true" />}
           <span className="flex-1 truncate">{selectedFileName}</span>
           {!uploading && (
-            <button type="button" onClick={onClear} aria-label="Remove file" className="text-text-tertiary hover:text-text-primary">
+            <button type="button" onClick={onClear} aria-label="Remove file" className="text-dash-text-3 hover:text-dash-text">
               <X className="h-3.5 w-3.5" />
             </button>
           )}
@@ -79,10 +79,10 @@ export function FileField({ label, hint, error, accept, selectedFileName, upload
             type="button"
             onClick={() => inputRef.current?.click()}
             className={cn(
-              "flex flex-1 items-center justify-center gap-2 rounded-md border border-dashed px-3 py-3 text-body-sm text-text-secondary",
-              "hover:bg-background dark:hover:bg-surface-dark-raised",
-              error ? "border-error" : "border-border-strong dark:border-border-strong-dark",
-              "dark:text-text-secondary-dark"
+              "flex flex-1 items-center justify-center gap-2 rounded-md border border-dashed px-3 py-3 text-body-sm text-dash-text-2",
+              "hover:bg-dash-soft",
+              error ? "border-dash-crit" : "border-dash-line",
+              ""
             )}
           >
             <Paperclip className="h-4 w-4" aria-hidden="true" />
@@ -93,10 +93,10 @@ export function FileField({ label, hint, error, accept, selectedFileName, upload
               type="button"
               onClick={() => cameraRef.current?.click()}
               className={cn(
-                "flex flex-1 items-center justify-center gap-2 rounded-md border border-dashed px-3 py-3 text-body-sm text-text-secondary",
-                "hover:bg-background dark:hover:bg-surface-dark-raised",
-                error ? "border-error" : "border-border-strong dark:border-border-strong-dark",
-                "dark:text-text-secondary-dark"
+                "flex flex-1 items-center justify-center gap-2 rounded-md border border-dashed px-3 py-3 text-body-sm text-dash-text-2",
+                "hover:bg-dash-soft",
+                error ? "border-dash-crit" : "border-dash-line",
+                ""
               )}
             >
               <Camera className="h-4 w-4" aria-hidden="true" />
@@ -105,8 +105,8 @@ export function FileField({ label, hint, error, accept, selectedFileName, upload
           )}
         </div>
       )}
-      {hint && !error && <p className="text-caption text-text-tertiary">{hint}</p>}
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {hint && !error && <p className="text-caption text-dash-text-3">{hint}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
     </div>
   );
 }

@@ -1,6 +1,8 @@
 -- pgTAP: legal-document versioning + acceptance recording (Phase 11, migration 0048; Master Spec §15.2).
 begin;
 select plan(43);
+-- Migration 0065 seeds unpublished STARTER drafts at version 2; this test builds its own version history, so start from the v1 placeholders.
+delete from site_content where version >= 2 and published_at is null;
 
 insert into auth.users (id, email) values
   ('32000000-0000-0000-0000-000000000001','alice@test'),

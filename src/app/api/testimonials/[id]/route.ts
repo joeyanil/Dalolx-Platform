@@ -23,14 +23,14 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   if (!testimonialIdSchema.safeParse({ id }).success) return NextResponse.json({ error: "invalid id" }, { status: 400 });
   const parsed = editTestimonialSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "the wording must be 10–600 characters" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "the wording must be 10-600 characters" }, { status: 400 });
 
   const { data: before, error } = await admin.rpc("fn_edit_testimonial", { p_actor: user.id, p_id: id, p_quote: parsed.data.quote });
   if (error) {
     const safe = toSafeApiError(new Error(error.message), [
       { test: /only a founder/i, status: 403, message: "forbidden" },
       { test: /testimonial not found/i, status: 404, message: "testimonial not found" },
-      { test: /quote must/i, status: 422, message: "the wording must be 10–600 characters" },
+      { test: /quote must/i, status: 422, message: "the wording must be 10-600 characters" },
     ]);
     return NextResponse.json({ error: safe.error }, { status: safe.status });
   }

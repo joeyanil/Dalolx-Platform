@@ -8,21 +8,21 @@ export interface TeamSupportRow {
   organizations: { name: string } | null; projects: { title: string } | null;
 }
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-const QUOTE = "whitespace-pre-wrap text-body-sm text-text-primary dark:text-text-primary-dark";
+const QUOTE = "whitespace-pre-wrap text-body-sm text-dash-text";
 
 /** Team queue. `canHandle` only decides whether the controls are drawn; the API and the database refuse everyone else. */
 export function SupportQueue({ rows, canHandle, userId, names }: { rows: TeamSupportRow[]; canHandle: boolean; userId: string; names: Record<string, string> }) {
   return (
-    <ul className="flex flex-col divide-y divide-border-subtle border-t border-border-subtle dark:divide-border-subtle-dark dark:border-border-subtle-dark" aria-label="Support queue">
+    <ul className="flex flex-col divide-y divide-dash-line/60 border-t border-dash-line" aria-label="Support queue">
       {rows.map((r) => (
         <li key={r.id} className="py-4" data-testid="support-queue-row">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-body font-medium text-text-primary dark:text-text-primary-dark">{r.subject}</p>
-              <p className="text-caption text-text-tertiary">
-                {`${r.organizations?.name ?? "—"} · ${names[r.created_by] ?? "Unknown"} · ${CATEGORY_LABEL[r.category] ?? r.category}${r.projects ? ` · ${r.projects.title}` : ""} · ${fmt(r.created_at)}`}
+              <p className="text-body font-medium text-dash-text">{r.subject}</p>
+              <p className="text-caption text-dash-text-3">
+                {`${r.organizations?.name ?? "-"} · ${names[r.created_by] ?? "Unknown"} · ${CATEGORY_LABEL[r.category] ?? r.category}${r.projects ? ` · ${r.projects.title}` : ""} · ${fmt(r.created_at)}`}
               </p>
-              <p className="text-caption text-text-tertiary">{r.assigned_to ? `Assigned to ${r.assigned_to === userId ? "you" : names[r.assigned_to] ?? "a team member"}` : "Unassigned"}{r.follows_request_id ? " · follow-up" : ""}</p>
+              <p className="text-caption text-dash-text-3">{r.assigned_to ? `Assigned to ${r.assigned_to === userId ? "you" : names[r.assigned_to] ?? "a team member"}` : "Unassigned"}{r.follows_request_id ? " · follow-up" : ""}</p>
             </div>
             <StatusBadge label={STATUS_LABEL[r.status] ?? r.status} tone={STATUS_TONE[r.status] ?? "neutral"} />
           </div>

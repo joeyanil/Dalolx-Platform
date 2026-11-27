@@ -1,16 +1,15 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
-import { Card } from "@/components/foundations/Card";
-import { Input } from "@/components/foundations/Input";
-import { Button } from "@/components/foundations/Button";
+import { MailCheck } from "lucide-react";
+import { AuthButton, AuthCard, AuthField, AuthLink, AuthNotice, PasswordRules, passwordMeetsPolicy, sentence, useHydrated } from "@/components/auth/AuthKit";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser-client";
 
 function RequestStep() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const hydrated = useHydrated();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -31,38 +30,33 @@ function RequestStep() {
 
   if (sent) {
     return (
-      <Card className="text-center">
-        <h1 className="text-h3 font-semibold text-text-primary dark:text-text-primary-dark">Check your email</h1>
-        <p className="mt-2 text-body-sm text-text-secondary dark:text-text-secondary-dark">
-          If an account exists for {email}, a reset link is on its way.
-        </p>
-        <p className="mt-4 text-body-sm text-text-secondary dark:text-text-secondary-dark">
-          Not in your inbox? Check your <strong>spam or junk</strong> folder.
-        </p>
-      </Card>
+      <AuthCard title="Check your email" lead={<>If an account exists for <span className="break-all font-medium text-pub-text">{email}</span>, a reset link is on its way.</>}>
+        <MailCheck className="mb-6 h-8 w-8 text-pub-accent" aria-hidden="true" />
+        <p className="text-body-sm text-pub-text-3">It can take a minute or two. Look in your spam folder if it doesn&apos;t show up.</p>
+        <p className="mt-7 text-body-sm"><AuthLink href="/login">Back to sign in</AuthLink></p>
+      </AuthCard>
     );
   }
 
   return (
-    <Card>
-      <h1 className="text-h3 font-semibold text-text-primary dark:text-text-primary-dark">Reset your password</h1>
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-        <Input label="Email" type="email" name="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Button type="submit" loading={loading} className="mt-2 w-full">Send reset link</Button>
+    <AuthCard title="Reset your password" lead="Enter your email and we'll send you a link to choose a new one.">
+      <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <AuthField label="Email" type="email" name="email" autoComplete="email" autoFocus value={email} onChange={setEmail} />
+        <AuthButton loading={loading} disabled={!hydrated} loadingLabel="Sending the link">Send reset link</AuthButton>
       </form>
-      <p className="mt-6 text-center text-body-sm">
-        <Link href="/login" className="text-accent-text dark:text-accent-text-dark">Back to sign in</Link>
-      </p>
-    </Card>
+      <p className="mt-7 text-body-sm"><AuthLink href="/login">Back to sign in</AuthLink></p>
+    </AuthCard>
   );
 }
 
 function ConfirmStep() {
   const router = useRouter();
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState<boolean | null>(null);
   const [newPassword, setNewPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(false);
+  const hydrated = useHydrated();
 
   useEffect(() => {
     // The emailed link's redirect establishes a recovery session via the
@@ -84,43 +78,41 @@ function ConfirmStep() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "something went wrong");
+        setError(sentence(data.error));
+        setAttempt((n) => n + 1);
         return;
       }
       router.push("/login");
+    } catch {
+      setError(sentence(null));
+      setAttempt((n) => n + 1);
     } finally {
       setLoading(false);
     }
   }
 
+  if (ready === null) {
+    return <AuthCard title="One moment" lead="Checking your link…"><span className="sr-only" role="status">Checking your link</span></AuthCard>;
+  }
+
   if (!ready) {
     return (
-      <Card className="text-center">
-        <p className="text-body-sm text-text-secondary dark:text-text-secondary-dark">
-          This link is invalid or has expired. <Link href="/reset-password" className="text-accent-text dark:text-accent-text-dark">Request a new one</Link>.
-        </p>
-      </Card>
+      <AuthCard title="This link has expired" lead="Reset links work once and only for a short time. You can ask for a fresh one.">
+        <AuthLink href="/reset-password" className="inline-flex min-h-[44px] items-center">Request a new link</AuthLink>
+      </AuthCard>
     );
   }
 
   return (
-    <Card>
-      <h1 className="text-h3 font-semibold text-text-primary dark:text-text-primary-dark">Set a new password</h1>
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-        <Input
-          label="New password"
-          type="password"
-          name="newPassword"
-          autoComplete="new-password"
-          required
-          hint="At least 12 characters, with an uppercase letter, a lowercase letter, and a digit."
-          value={newPassword}
-          onChange={(e) => setNewPassword(e.target.value)}
-        />
-        {error && <p role="alert" className="text-body-sm text-error">{error}</p>}
-        <Button type="submit" loading={loading} className="mt-2 w-full">Update password</Button>
+    <AuthCard title="Set a new password" lead="Choose something you don't use anywhere else.">
+      <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <AuthField label="New password" type="password" name="newPassword" autoComplete="new-password" autoFocus value={newPassword} onChange={setNewPassword}>
+          <PasswordRules value={newPassword} />
+        </AuthField>
+        <AuthNotice message={error} attempt={attempt} />
+        <AuthButton loading={loading} loadingLabel="Updating your password" disabled={!hydrated || newPassword.length > 0 && !passwordMeetsPolicy(newPassword)}>Update password</AuthButton>
       </form>
-    </Card>
+    </AuthCard>
   );
 }
 

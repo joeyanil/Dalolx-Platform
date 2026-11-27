@@ -6,9 +6,9 @@ import { useFileUpload } from "@/hooks/useFileUpload";
 import { MAX_PORTFOLIO_IMAGES } from "@/validation/portfolio";
 
 const FIELD =
-  "rounded-md border border-border-subtle bg-surface px-3 py-2 text-body-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark";
-const LABEL = "text-body-sm font-medium text-text-primary dark:text-text-primary-dark";
-const HINT = "text-caption text-text-secondary dark:text-text-secondary-dark";
+  "rounded-md border border-dash-line bg-dash-card px-3 py-2 text-body-sm text-dash-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent ";
+const LABEL = "text-body-sm font-medium text-dash-text";
+const HINT = "text-caption text-dash-text-2";
 const ACCEPT = "image/jpeg,image/png,image/webp";
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -45,20 +45,20 @@ function ImageRow({ image, index, count, portfolioId, isPublic }: { image: CaseS
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-md border border-border-subtle p-3 dark:border-border-subtle-dark">
+    <li className="flex flex-col gap-2 rounded-md border border-dash-line p-3 ">
       <div className="flex items-start gap-3">
         {isPublic ? (
           // eslint-disable-next-line @next/next/no-img-element -- same-origin public route, fixed-aspect box
-          <img src={image.src} alt={image.alt} className="aspect-video w-28 shrink-0 rounded-md border border-border-subtle object-cover dark:border-border-subtle-dark" />
+          <img src={image.src} alt={image.alt} className="aspect-video w-28 shrink-0 rounded-md border border-dash-line object-cover " />
         ) : (
-          <div className="flex aspect-video w-28 shrink-0 items-center justify-center rounded-md border border-dashed border-border-subtle p-1 text-center text-caption text-text-secondary dark:border-border-subtle-dark dark:text-text-secondary-dark">
+          <div className="flex aspect-video w-28 shrink-0 items-center justify-center rounded-md border border-dashed border-dash-line p-1 text-center text-caption text-dash-text-2">
             Preview shows once published
           </div>
         )}
         <div className="flex flex-1 flex-col gap-1">
           <div className="flex items-center gap-2">
             <span className={LABEL}>Image {index + 1}</span>
-            {index === 0 && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-caption font-medium text-text-primary dark:text-text-primary-dark">Cover</span>}
+            {index === 0 && <span className="rounded-full bg-dash-accent/10 px-2 py-0.5 text-caption font-medium text-dash-text">Cover</span>}
           </div>
           <label htmlFor={`alt-${image.id}`} className={HINT}>Alt text (describes the image for screen readers)</label>
           <input id={`alt-${image.id}`} maxLength={160} value={alt} onChange={(e) => setAlt(e.target.value)} className={FIELD} />
@@ -78,7 +78,7 @@ function ImageRow({ image, index, count, portfolioId, isPublic }: { image: CaseS
           </>
         )}
       </div>
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
     </li>
   );
 }
@@ -123,7 +123,7 @@ export function CaseStudyImages({ portfolioId, images, isPublic }: { portfolioId
   return (
     <section aria-label="Case study images" className="flex max-w-2xl flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-h4 font-medium text-text-primary dark:text-text-primary-dark">Images</h2>
+        <h2 className="text-h4 font-medium text-dash-text">Images</h2>
         <span className={HINT} aria-live="polite">{images.length} of {MAX_PORTFOLIO_IMAGES}</span>
       </div>
       {images.length === 0 ? (
@@ -136,13 +136,13 @@ export function CaseStudyImages({ portfolioId, images, isPublic }: { portfolioId
       {full ? (
         <p className={HINT}>You have reached the limit of {MAX_PORTFOLIO_IMAGES} images. Remove one to add another.</p>
       ) : (
-        <form onSubmit={add} className="flex flex-col gap-2 rounded-md border border-border-subtle p-3 dark:border-border-subtle-dark" aria-label="Add an image">
+        <form onSubmit={add} className="flex flex-col gap-2 rounded-md border border-dash-line p-3 " aria-label="Add an image">
           <label htmlFor="cs-file" className={LABEL}>Add an image</label>
           <input id="cs-file" ref={inputRef} type="file" accept={ACCEPT} onChange={(e) => onPick(e.target.files?.[0] ?? null)} className="text-body-sm" />
           <span className={HINT}>JPEG, PNG or WebP, up to 5 MB.</span>
           <label htmlFor="cs-alt" className={LABEL}>Alt text (required)</label>
           <input id="cs-alt" maxLength={160} value={alt} onChange={(e) => setAlt(e.target.value)} className={FIELD} />
-          {(error || uploadError) && <p role="alert" className="text-caption text-error">{error ?? uploadError}</p>}
+          {(error || uploadError) && <p role="alert" className="text-caption text-dash-crit">{error ?? uploadError}</p>}
           <div><Button type="submit" size="sm" loading={busy} disabled={busy || !file || !altValid}>Upload image</Button></div>
         </form>
       )}

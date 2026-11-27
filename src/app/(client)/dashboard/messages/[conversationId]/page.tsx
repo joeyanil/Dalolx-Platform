@@ -21,7 +21,7 @@ export default async function ClientConversationPage({ params }: { params: Promi
       : undefined;
 
   return (
-    <div className="flex h-[calc(100dvh-4rem-4rem)] flex-col gap-4 sm:h-[calc(100dvh-4rem)]">
+    <div className="flex h-[calc(100dvh-13rem)] min-h-[26rem] flex-col gap-4 sm:h-[calc(100dvh-9.5rem)]">
       <PageHeader
         title={header.title}
         actions={
@@ -36,7 +36,7 @@ export default async function ClientConversationPage({ params }: { params: Promi
           />
         }
       />
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border-subtle dark:border-border-subtle-dark">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-dash-line">
         <MessageThread
           conversationId={conversationId}
           currentUserId={user.id}

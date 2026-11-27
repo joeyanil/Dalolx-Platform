@@ -11,7 +11,7 @@ export const taskDueDate = z
     const d = new Date(`${v}T00:00:00Z`);
     return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v && v >= MIN_DUE_DATE;
   }, "invalid due date");
-const nullableAssignee = z.string().uuid().nullable();
+const nullableAssignee = z.guid().nullable();
 const nullableDue = taskDueDate.nullable();
 
 /** POST /api/projects/:id/tasks */
@@ -30,4 +30,4 @@ export const taskFieldsSchema = z
   .refine((v) => Object.values(v).some((x) => x !== undefined), { message: "nothing to update" });
 export const updateTaskSchema = z.union([taskStatusSchema, taskFieldsSchema]);
 
-export const taskIdSchema = z.object({ id: z.string().uuid() });
+export const taskIdSchema = z.object({ id: z.guid() });

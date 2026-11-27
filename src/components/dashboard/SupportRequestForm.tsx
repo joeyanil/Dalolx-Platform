@@ -6,9 +6,9 @@ import { CATEGORY_LABEL } from "@/domain/support/labels";
 import { SUPPORT_CATEGORIES } from "@/validation/support";
 
 const FIELD =
-  "rounded-md border border-border-subtle bg-surface px-3 py-2 text-body-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark";
-const LABEL = "text-body-sm font-medium text-text-primary dark:text-text-primary-dark";
-const HINT = "text-caption text-text-secondary dark:text-text-secondary-dark";
+  "rounded-md border border-dash-line bg-dash-card px-3 py-2 text-body-sm text-dash-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent ";
+const LABEL = "text-body-sm font-medium text-dash-text";
+const HINT = "text-caption text-dash-text-2";
 
 /** Client: one message to the Dalolx team. The organization is never sent — the server derives it from the project or the membership. */
 export function SupportRequestForm({ projects }: { projects: { id: string; title: string }[] }) {
@@ -79,8 +79,8 @@ export function SupportRequestForm({ projects }: { projects: { id: string; title
         <textarea id="support-body" required rows={5} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} aria-describedby="support-body-count" className={FIELD} />
         <span id="support-body-count" className={HINT}>{bodyLen}/2000 (at least 10)</span>
       </div>
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
-      {sent && <p role="status" className="text-caption text-success">Thank you — we have your request and will reply here.</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
+      {sent && <p role="status" className="text-caption text-dash-good">Thank you. We have your request and will reply here.</p>}
       <div><Button type="submit" size="sm" loading={loading} disabled={loading || !valid}>Send request</Button></div>
     </form>
   );

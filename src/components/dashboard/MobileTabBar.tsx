@@ -45,7 +45,7 @@ export function MobileTabBar({ primary, more = [] }: MobileTabBarProps) {
     <>
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-30 flex pb-[env(safe-area-inset-bottom,0px)] border-t border-border-subtle bg-surface sm:hidden dark:border-border-subtle-dark dark:bg-surface-dark"
+        className="fixed inset-x-0 bottom-0 z-30 flex pb-[env(safe-area-inset-bottom,0px)] border-t border-dash-line bg-dash-card sm:hidden "
       >
         {primary.map((item) => {
           const Icon = item.icon;
@@ -57,7 +57,7 @@ export function MobileTabBar({ primary, more = [] }: MobileTabBarProps) {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 py-2 text-caption font-medium",
-                active ? "text-action-dark dark:text-action-dark" : "text-text-tertiary"
+                active ? "text-dash-accent" : "text-dash-text-3"
               )}
             >
               <Icon className="h-5 w-5" aria-hidden="true" />
@@ -71,7 +71,7 @@ export function MobileTabBar({ primary, more = [] }: MobileTabBarProps) {
             onClick={() => setSheetOpen(true)}
             aria-haspopup="dialog"
             aria-expanded={sheetOpen}
-            className="flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 py-2 text-caption font-medium text-text-tertiary"
+            className="flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 py-2 text-caption font-medium text-dash-text-3"
           >
             <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
             More
@@ -81,17 +81,17 @@ export function MobileTabBar({ primary, more = [] }: MobileTabBarProps) {
 
       {sheetOpen && (
         <div className="fixed inset-0 z-40 sm:hidden" role="dialog" aria-modal="true" aria-label="More navigation">
-          <div className="absolute inset-0 bg-text-primary/40" onClick={() => setSheetOpen(false)} />
+          <div className="absolute inset-0 bg-black/40" onClick={() => setSheetOpen(false)} />
           <div
-            className="absolute inset-x-0 bottom-0 pb-[calc(env(safe-area-inset-bottom,0px)+8px)] rounded-t-xl border-t border-border-subtle bg-surface p-2 dark:border-border-subtle-dark dark:bg-surface-dark"
+            className="absolute inset-x-0 bottom-0 pb-[calc(env(safe-area-inset-bottom,0px)+8px)] rounded-t-xl border-t border-dash-line bg-dash-card p-2 "
           >
             <div className="flex items-center justify-between px-3 py-2">
-              <span className="text-body-sm font-medium text-text-primary dark:text-text-primary-dark">More</span>
+              <span className="text-body-sm font-medium text-dash-text">More</span>
               <button
                 type="button"
                 onClick={() => setSheetOpen(false)}
                 aria-label="Close"
-                className="flex h-9 w-9 items-center justify-center rounded-md text-text-tertiary hover:bg-background dark:hover:bg-surface-dark-raised"
+                className="flex h-9 w-9 items-center justify-center rounded-md text-dash-text-3 hover:bg-dash-soft"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -108,8 +108,8 @@ export function MobileTabBar({ primary, more = [] }: MobileTabBarProps) {
                     className={cn(
                       "flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-lg py-3 text-caption font-medium",
                       active
-                        ? "bg-background text-action-dark dark:bg-surface-dark-raised dark:text-action-dark"
-                        : "text-text-secondary dark:text-text-secondary-dark"
+                        ? "bg-dash-soft text-dash-accent"
+                        : "text-dash-text-2"
                     )}
                   >
                     <Icon className="h-5 w-5" aria-hidden="true" />

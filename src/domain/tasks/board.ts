@@ -84,3 +84,16 @@ export function canMoveTask(task: Pick<BoardTask, "assigneeId">, userId: string,
 export function countOverdue(tasks: BoardTask[], today: string): number {
   return tasks.reduce((n, t) => n + (isOverdue(t, today) ? 1 : 0), 0);
 }
+
+/** A human due line for a card: "Overdue by 3 days", "Due today", "Due tomorrow", "Due in 5 days", or the date when it is further out. Dates are plain YYYY-MM-DD strings. */
+export function dueLabel(task: Pick<BoardTask, "status" | "dueDate">, today: string): string | null {
+  if (!task.dueDate) return null;
+  const day = (s: string) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 86_400_000;
+  const diff = Math.round(day(task.dueDate) - day(today));
+  if (task.status === "done") return `Was due ${new Date(`${task.dueDate}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}`;
+  if (diff < 0) return `Overdue by ${-diff} ${diff === -1 ? "day" : "days"}`;
+  if (diff === 0) return "Due today";
+  if (diff === 1) return "Due tomorrow";
+  if (diff <= 6) return `Due in ${diff} days`;
+  return `Due ${new Date(`${task.dueDate}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}`;
+}

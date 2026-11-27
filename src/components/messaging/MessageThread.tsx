@@ -115,17 +115,23 @@ export function MessageThread({ conversationId, currentUserId, senders, conversa
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {onlineOthers.length > 0 && (
-        <div className="flex items-center gap-1.5 border-b border-border-subtle px-4 py-1.5 text-caption text-text-tertiary dark:border-border-subtle-dark">
-          <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full bg-success dark:bg-success-dark")} aria-hidden="true" />
+        <div className="flex items-center gap-1.5 border-b border-dash-line px-4 py-1.5 text-caption text-dash-text-3">
+          <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full bg-dash-good dark:bg-success-dark")} aria-hidden="true" />
           {conversationType === "direct" ? "Active now" : `${onlineOthers.length} online`}
         </div>
       )}
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4">
         {hasMore && (
           <div className="mb-4 text-center">
-            <button onClick={loadOlder} className="text-body-sm font-medium text-accent-text dark:text-accent-text-dark">
+            <button onClick={loadOlder} className="text-body-sm font-medium text-dash-accent">
               Load earlier messages
             </button>
+          </div>
+        )}
+        {messages.length === 0 && (
+          <div className="clay-rise mx-auto my-10 max-w-xs text-center">
+            <p className="text-body font-semibold text-dash-text">This conversation is quiet so far.</p>
+            <p className="mt-1 text-body-sm text-dash-text-3">Say hello below and start the thread.</p>
           </div>
         )}
         <div className="flex flex-col gap-2">

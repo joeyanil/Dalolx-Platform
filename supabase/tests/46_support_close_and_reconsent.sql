@@ -3,7 +3,7 @@ begin;
 select plan(22);
 
 insert into auth.users (id, email) values ('46000000-0000-0000-0000-000000000001','c1@a'), ('46000000-0000-0000-0000-000000000002','c2@b'), ('46000000-0000-0000-0000-000000000003','e@d'), ('46000000-0000-0000-0000-000000000004','f@d'), ('46000000-0000-0000-0000-000000000005','o@d'), ('46000000-0000-0000-0000-000000000006','s@x') on conflict do nothing;
-insert into profiles (id, full_name) values ('46000000-0000-0000-0000-000000000001','C One'), ('46000000-0000-0000-0000-000000000002','C Two'), ('46000000-0000-0000-0000-000000000003','Eng'), ('46000000-0000-0000-0000-000000000004','Founder'), ('46000000-0000-0000-0000-000000000005','Owner'), ('46000000-0000-0000-0000-000000000006','Stranger') on conflict (id) do nothing;
+insert into profiles (id, full_name) values ('46000000-0000-0000-0000-000000000001','C One'), ('46000000-0000-0000-0000-000000000002','C Two'), ('46000000-0000-0000-0000-000000000003','Eng'), ('46000000-0000-0000-0000-000000000004','Founder'), ('46000000-0000-0000-0000-000000000005','Owner'), ('46000000-0000-0000-0000-000000000006','Stranger') on conflict (id) do update set full_name = excluded.full_name;
 insert into system_owners (user_id, bootstrap) values ('46000000-0000-0000-0000-000000000005', true);
 insert into user_roles (user_id, role_id, approved_by) select '46000000-0000-0000-0000-000000000004'::uuid, r.id, '46000000-0000-0000-0000-000000000005'::uuid from roles r where r.key = 'founder';
 insert into user_roles (user_id, role_id) select u.id::uuid, r.id from (values ('46000000-0000-0000-0000-000000000003','engineer'), ('46000000-0000-0000-0000-000000000001','client'), ('46000000-0000-0000-0000-000000000002','client')) as u(id, k) join roles r on r.key = u.k::text;

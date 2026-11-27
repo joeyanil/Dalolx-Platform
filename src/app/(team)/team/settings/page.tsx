@@ -10,7 +10,7 @@ export default async function TeamSettingsPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Profile & settings" />
+      <PageHeader title="Profile & settings" description="Your name, your password and which updates reach you. What clients see is your display name only." />
       <AccountSections loginNext="/team/settings" allowDeletion={false} />
       <SettingsForm />
     </div>

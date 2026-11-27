@@ -55,7 +55,7 @@ describe("SupportRequestForm", () => {
     await waitFor(() => expect(refresh).toHaveBeenCalled());
     expect(fetchMock.mock.calls[0]![0]).toBe("/api/support-requests");
     expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({ category: "payment", subject: "Cannot see my invoice", body: "I cannot find the invoice for the deposit.", projectId: "p1" });
-    expect((await screen.findByRole("status")).textContent).toMatch(/we have your request/);
+    expect((await screen.findByRole("status")).textContent).toMatch(/We have your request/);
     expect((screen.getByLabelText("Subject") as HTMLInputElement).value).toBe("");
   });
   it("without a project no projectId is sent", async () => {

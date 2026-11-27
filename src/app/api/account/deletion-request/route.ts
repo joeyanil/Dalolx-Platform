@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
 
   const fail = (stage: string, message: string) => {
     console.error(`account deletion incomplete at ${stage}`, message);
-    return NextResponse.json({ error: "deletion incomplete — please retry" }, { status: 500 });
+    return NextResponse.json({ error: "deletion incomplete, please retry" }, { status: 500 });
   };
 
   // 2. personal data

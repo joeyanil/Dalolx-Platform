@@ -41,7 +41,7 @@ export function ContractReviewActions({ contractVersionId, fileId, versionNumber
         <DownloadFileButton fileId={fileId} label="View contract PDF" />
         <Button size="sm" loading={accepting} onClick={accept}>Accept contract</Button>
       </div>
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
     </div>
   );
 }

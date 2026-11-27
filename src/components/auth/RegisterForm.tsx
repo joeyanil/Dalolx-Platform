@@ -2,9 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Card } from "@/components/foundations/Card";
-import { Input } from "@/components/foundations/Input";
-import { Button } from "@/components/foundations/Button";
+import { AuthButton, AuthCard, AuthField, AuthLink, AuthNotice, PasswordRules, passwordMeetsPolicy, sentence, useHydrated } from "./AuthKit";
 
 export interface RegisterLegalDoc { documentKey: string; version: number; title: string; slug: string }
 
@@ -14,8 +12,10 @@ export function RegisterForm({ legalDocs }: { legalDocs: RegisterLegalDoc[] }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(false);
   const [accepted, setAccepted] = useState(false);
+  const hydrated = useHydrated();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -33,52 +33,58 @@ export function RegisterForm({ legalDocs }: { legalDocs: RegisterLegalDoc[] }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "something went wrong");
+        setError(sentence(data.error));
+        setAttempt((n) => n + 1);
         return;
       }
       router.push("/verify-email");
+    } catch {
+      setError(sentence(null));
+      setAttempt((n) => n + 1);
     } finally {
       setLoading(false);
     }
   }
 
+  const waitingOnTerms = legalDocs.length > 0 && !accepted;
+
   return (
-    <Card>
-      <h1 className="text-h3 font-semibold text-text-primary dark:text-text-primary-dark">Create an account</h1>
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-        <Input label="Full name" name="fullName" autoComplete="name" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
-        <Input label="Email" type="email" name="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Input
-          label="Password"
-          type="password"
-          name="password"
-          autoComplete="new-password"
-          required
-          hint="At least 12 characters, with an uppercase letter, a lowercase letter, and a digit."
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+    <AuthCard title="Create an account" lead="One account for your projects, messages and files.">
+      <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <AuthField label="Full name" name="fullName" autoComplete="name" autoFocus value={fullName} onChange={setFullName} />
+        <AuthField label="Email" type="email" name="email" autoComplete="email" value={email} onChange={setEmail} />
+        <AuthField label="Password" type="password" name="password" autoComplete="new-password" value={password} onChange={setPassword}>
+          <PasswordRules value={password} />
+        </AuthField>
         {legalDocs.length > 0 && (
-          <label className="flex items-start gap-2 text-body-sm text-text-secondary dark:text-text-secondary-dark">
-            <input type="checkbox" required checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 h-4 w-4 rounded border-border-strong" />
+          <label className="flex cursor-pointer items-start gap-3 text-body-sm text-pub-text-2">
+            <input
+              type="checkbox"
+              required
+              checked={accepted}
+              onChange={(e) => setAccepted(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-pub-border-strong bg-pub-surface accent-[rgb(var(--pub-accent))]"
+            />
             <span>
               I have read and accept the{" "}
               {legalDocs.map((d, i) => (
                 <span key={d.documentKey}>
                   {i > 0 && (i === legalDocs.length - 1 ? " and " : ", ")}
-                  <Link href={`/legal/${d.slug}`} target="_blank" className="font-medium text-accent-text underline dark:text-accent-text-dark">{d.title}</Link>
+                  <Link href={`/legal/${d.slug}`} target="_blank" className="font-medium text-pub-accent-text underline underline-offset-4">{d.title}</Link>
                 </span>
               ))}
               .
             </span>
           </label>
         )}
-        {error && <p role="alert" className="text-body-sm text-error">{error}</p>}
-        <Button type="submit" loading={loading} disabled={legalDocs.length > 0 && !accepted} className="mt-2 w-full">Create account</Button>
+        <AuthNotice message={error} attempt={attempt} />
+        <AuthButton loading={loading} loadingLabel="Creating your account" disabled={!hydrated || waitingOnTerms || (password.length > 0 && !passwordMeetsPolicy(password))}>
+          Create account
+        </AuthButton>
       </form>
-      <p className="mt-6 text-center text-body-sm text-text-secondary dark:text-text-secondary-dark">
-        Already have an account? <Link href="/login" className="font-medium text-accent-text dark:text-accent-text-dark">Sign in</Link>
+      <p className="mt-7 text-body-sm text-pub-text-2">
+        Already have an account? <AuthLink href="/login">Sign in</AuthLink>
       </p>
-    </Card>
+    </AuthCard>
   );
 }

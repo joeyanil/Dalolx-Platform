@@ -66,7 +66,7 @@ export function TransferOwnershipForm({ candidates }: { candidates: Candidate[] 
   }
 
   if (candidates.length === 0) {
-    return <p className="text-body-sm text-text-secondary dark:text-text-secondary-dark">No other team members to transfer ownership to yet.</p>;
+    return <p className="text-body-sm text-dash-text-2">No other team members to transfer ownership to yet.</p>;
   }
 
   if (!steppedUp) {
@@ -79,7 +79,7 @@ export function TransferOwnershipForm({ candidates }: { candidates: Candidate[] 
           onChange={(e) => setPassword(e.target.value)}
           required
         />
-        {error && <p role="alert" className="text-caption text-error">{error}</p>}
+        {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
         <div><Button type="submit" variant="secondary" loading={loading}>Confirm password</Button></div>
       </form>
     );
@@ -88,20 +88,20 @@ export function TransferOwnershipForm({ candidates }: { candidates: Candidate[] 
   return (
     <div className="flex flex-col gap-3 sm:max-w-sm">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="newOwner" className="text-label font-medium text-text-primary dark:text-text-primary-dark">
+        <label htmlFor="newOwner" className="text-label font-medium text-dash-text">
           New owner
         </label>
         <select
           id="newOwner"
           value={targetUserId}
           onChange={(e) => setTargetUserId(e.target.value)}
-          className="h-10 rounded-md border border-border-subtle bg-surface px-3 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark"
+          className="h-10 rounded-md border border-dash-line bg-dash-card px-3 text-body text-dash-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent "
         >
           {candidates.map((c) => <option key={c.userId} value={c.userId}>{c.name}</option>)}
         </select>
       </div>
       <div><Button variant="destructive" onClick={() => setConfirmOpen(true)}>Transfer ownership…</Button></div>
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
 
       <Dialog
         open={confirmOpen}
@@ -115,8 +115,8 @@ export function TransferOwnershipForm({ candidates }: { candidates: Candidate[] 
           </>
         }
       >
-        <p className="text-body-sm text-text-secondary dark:text-text-secondary-dark">
-          {candidates.find((c) => c.userId === targetUserId)?.name} will become the sole platform owner. You will keep your current role, but lose owner-level authority immediately — this cannot be undone from here.
+        <p className="text-body-sm text-dash-text-2">
+          {candidates.find((c) => c.userId === targetUserId)?.name} will become the sole platform owner. You will keep your current role, but lose owner-level authority immediately, this cannot be undone from here.
         </p>
       </Dialog>
     </div>

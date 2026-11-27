@@ -52,7 +52,7 @@ export function QuoteBuilderForm({ projectId }: { projectId: string }) {
       const sendRes = await fetch(`/api/quotes/${createData.quoteVersionId}/send`, { method: "POST" });
       if (!sendRes.ok) {
         const sendData = await sendRes.json().catch(() => ({}));
-        throw new Error(sendData.error ?? "quote was created but could not be sent — check the project page and retry");
+        throw new Error(sendData.error ?? "The quote was saved but not sent. Open the project page and send it again.");
       }
 
       setOpen(false);
@@ -106,7 +106,7 @@ export function QuoteBuilderForm({ projectId }: { projectId: string }) {
                   aria-label="Remove line item"
                   onClick={() => setItems((prev) => prev.filter((_, idx) => idx !== i))}
                   disabled={items.length === 1}
-                  className="mb-2 text-text-tertiary hover:text-error disabled:opacity-30"
+                  className="mb-2 text-dash-text-3 hover:text-dash-crit disabled:opacity-30"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -115,7 +115,7 @@ export function QuoteBuilderForm({ projectId }: { projectId: string }) {
             <button
               type="button"
               onClick={() => setItems((prev) => [...prev, { description: "", amount: "" }])}
-              className="inline-flex w-fit items-center gap-1 text-body-sm font-medium text-accent-text hover:underline dark:text-accent-text-dark"
+              className="inline-flex w-fit items-center gap-1 text-body-sm font-medium text-dash-accent hover:underline "
             >
               <Plus className="h-3.5 w-3.5" /> Add line item
             </button>
@@ -126,11 +126,11 @@ export function QuoteBuilderForm({ projectId }: { projectId: string }) {
             <Input label="Currency" value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} maxLength={3} />
           </div>
 
-          <p className="text-body-sm text-text-secondary dark:text-text-secondary-dark">
+          <p className="text-body-sm text-dash-text-2">
             Total: {total.toLocaleString(undefined, { style: "currency", currency: currency || "USD" })}
           </p>
 
-          {error && <p role="alert" className="text-caption text-error">{error}</p>}
+          {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
         </div>
       </Dialog>
     </>

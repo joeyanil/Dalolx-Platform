@@ -68,34 +68,34 @@ export function NotificationBell() {
     <div ref={containerRef} className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
-        aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ""}`}
-        className="relative flex h-9 w-9 items-center justify-center rounded-md text-text-secondary hover:bg-background hover:text-text-primary dark:text-text-secondary-dark dark:hover:bg-surface-dark-raised dark:hover:text-text-primary-dark"
+        aria-label={unreadCount > 0 ? `${unreadCount > 9 ? "9+" : unreadCount} unread notifications` : "Notifications"}
+        className="clay clay-press relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-dash-text-2 hover:text-dash-text"
       >
         <Bell className="h-5 w-5" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-error px-1 text-[10px] font-medium leading-none text-background">
+          <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-dash-crit px-1 text-[11px] font-bold leading-none text-white dark:text-[#2b0b07]">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 top-11 z-20 w-80 max-w-[90vw] rounded-lg border border-border-subtle bg-surface shadow-lg dark:border-border-subtle-dark dark:bg-surface-dark">
+        <div className="clay clay-rise absolute right-0 top-14 z-40 w-80 max-w-[90vw] overflow-hidden">
           <div className="max-h-96 overflow-y-auto">
             {notifications.length === 0 ? (
-              <p className="p-4 text-body-sm text-text-tertiary">No notifications yet.</p>
+              <p className="p-4 text-body-sm text-dash-text-3">No notifications yet.</p>
             ) : (
               notifications.map((n) => (
                 <button
                   key={n.id}
                   onClick={() => handleClick(n)}
                   className={cn(
-                    "flex w-full flex-col gap-0.5 border-b border-border-subtle px-4 py-3 text-left last:border-0 hover:bg-background dark:border-border-subtle-dark dark:hover:bg-surface-dark-raised",
-                    !n.read_at && "bg-accent/5"
+                    "flex w-full flex-col gap-0.5 border-b border-dash-line px-4 py-3 text-left last:border-0 hover:bg-dash-soft",
+                    !n.read_at && "bg-dash-accent/5"
                   )}
                 >
-                  <span className="text-body-sm font-medium text-text-primary dark:text-text-primary-dark">{n.title}</span>
-                  {n.body && <span className="text-caption text-text-secondary dark:text-text-secondary-dark line-clamp-2">{n.body}</span>}
+                  <span className="text-body-sm font-medium text-dash-text">{n.title}</span>
+                  {n.body && <span className="text-caption text-dash-text-2 line-clamp-2">{n.body}</span>}
                 </button>
               ))
             )}
@@ -103,7 +103,7 @@ export function NotificationBell() {
           <Link
             href={seeAllHref}
             onClick={() => setOpen(false)}
-            className="block border-t border-border-subtle px-4 py-3 text-center text-body-sm font-medium text-accent-text hover:bg-background dark:border-border-subtle-dark dark:text-accent-text-dark dark:hover:bg-surface-dark-raised"
+            className="block border-t border-dash-line px-4 py-3 text-center text-body-sm font-medium text-dash-accent hover:bg-dash-soft"
           >
             See all notifications
           </Link>

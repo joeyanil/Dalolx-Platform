@@ -30,7 +30,7 @@ export function MoveToConsultationButton({ projectId }: { projectId: string }) {
       <Button size="sm" variant="secondary" loading={loading} disabled={loading} onClick={move}>
         Move to consultation
       </Button>
-      {error && <p role="alert" className="text-caption text-error">{error}</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit">{error}</p>}
     </div>
   );
 }

@@ -57,21 +57,21 @@ export function InviteTeamMemberForm() {
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="roleKey" className="text-label font-medium text-text-primary dark:text-text-primary-dark">
+        <label htmlFor="roleKey" className="text-label font-medium text-dash-text">
           Role
         </label>
         <select
           id="roleKey"
           value={roleKey}
           onChange={(e) => setRoleKey(e.target.value as typeof roleKey)}
-          className="h-10 rounded-md border border-border-subtle bg-surface px-3 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-border-subtle-dark dark:bg-surface-dark dark:text-text-primary-dark"
+          className="h-10 rounded-md border border-dash-line bg-dash-card px-3 text-body text-dash-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dash-accent "
         >
           {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
         </select>
       </div>
       <Button type="submit" loading={submitting}>Send invite</Button>
-      {error && <p role="alert" className="text-caption text-error sm:basis-full">{error}</p>}
-      {success && <p className="text-caption text-success sm:basis-full">Invitation sent.</p>}
+      {error && <p role="alert" className="text-caption text-dash-crit sm:basis-full">{error}</p>}
+      {success && <p className="text-caption text-dash-good sm:basis-full">Invitation sent.</p>}
     </form>
   );
 }

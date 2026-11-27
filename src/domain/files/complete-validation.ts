@@ -34,7 +34,7 @@ export function validateCompletedObject(
     // so corrected to match rather than left as a silent drift. The size/
     // content-type mismatch cases below aren't given an explicit status by
     // that same table row, so those keep the more specific 413/422.
-    return { ok: false, status: 409, error: "upload not found in storage — try again" };
+    return { ok: false, status: 409, error: "upload not found in storage, try again" };
   }
   if (actual.sizeBytes === undefined || actual.sizeBytes > maxSizeForCategory(category)) {
     return { ok: false, status: 413, error: "uploaded object exceeds the maximum size for this category" };

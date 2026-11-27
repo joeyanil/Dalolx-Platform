@@ -75,7 +75,7 @@ function Portrait({ item }: { item: OrbitStackItem }) {
           alt={item.name}
           className="h-full w-full object-cover"
         />
-        <span className="absolute bottom-4 right-4 rounded-full bg-[#0B0E17] px-3 py-1 text-xs font-semibold tracking-[0.18em] text-white">
+        <span className="absolute bottom-4 right-4 rounded-full bg-[#16161A] px-3 py-1 text-xs font-semibold tracking-[0.18em] text-white">
           {initials}
         </span>
       </div>
@@ -85,20 +85,20 @@ function Portrait({ item }: { item: OrbitStackItem }) {
   return (
     <div
       className={shared}
-      style={{ "--portrait-accent": item.accent ?? "#5CE3FC" } as CSSProperties}
+      style={{ "--portrait-accent": item.accent ?? "#F26B45" } as CSSProperties}
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_22%_20%,var(--portrait-accent),transparent_24%),radial-gradient(circle_at_85%_72%,rgba(255,255,255,0.5),transparent_28%)] opacity-45" />
-      <div className="absolute inset-x-8 bottom-0 h-[72%] rounded-t-[999px] border-2 border-[#0B0E17] bg-[#F6F8FC]" />
-      <div className="absolute left-1/2 top-[22%] size-24 -translate-x-1/2 rounded-[45%_55%_48%_52%] border-2 border-[#0B0E17] bg-[#F6F8FC]">
-        <span className="absolute left-[27%] top-[34%] size-2 rounded-full bg-[#0B0E17]" />
-        <span className="absolute right-[27%] top-[34%] size-2 rounded-full bg-[#0B0E17]" />
-        <span className="absolute left-1/2 top-[52%] h-6 w-4 -translate-x-1/2 rounded-b-full border-b-2 border-[#0B0E17]" />
+      <div className="absolute inset-x-8 bottom-0 h-[72%] rounded-t-[999px] border-2 border-[#16161A] bg-[#F6F8FC]" />
+      <div className="absolute left-1/2 top-[22%] size-24 -translate-x-1/2 rounded-[45%_55%_48%_52%] border-2 border-[#16161A] bg-[#F6F8FC]">
+        <span className="absolute left-[27%] top-[34%] size-2 rounded-full bg-[#16161A]" />
+        <span className="absolute right-[27%] top-[34%] size-2 rounded-full bg-[#16161A]" />
+        <span className="absolute left-1/2 top-[52%] h-6 w-4 -translate-x-1/2 rounded-b-full border-b-2 border-[#16161A]" />
         <span
-          className="absolute -top-5 left-1/2 h-9 w-24 -translate-x-1/2 rounded-t-full border-2 border-b-0 border-[#0B0E17]"
-          style={{ backgroundColor: item.accent ?? "#5CE3FC" }}
+          className="absolute -top-5 left-1/2 h-9 w-24 -translate-x-1/2 rounded-t-full border-2 border-b-0 border-[#16161A]"
+          style={{ backgroundColor: item.accent ?? "#F26B45" }}
         />
       </div>
-      <span className="absolute bottom-4 right-4 rounded-full bg-[#0B0E17] px-3 py-1 text-xs font-semibold tracking-[0.18em] text-white">
+      <span className="absolute bottom-4 right-4 rounded-full bg-[#16161A] px-3 py-1 text-xs font-semibold tracking-[0.18em] text-white">
         {initials}
       </span>
     </div>
@@ -205,8 +205,8 @@ export function OrbitCardStack({
               tabIndex={0}
               aria-current={active ? "true" : undefined}
               className={cn(
-                "absolute left-1/2 top-1/2 w-[min(78vw,21rem)] origin-bottom cursor-pointer rounded-[1.9rem] border border-black/10 bg-[#F4F7FC] p-4 text-[#0B0E17] outline-none",
-                "transition-[transform] ease-[cubic-bezier(.2,.8,.2,1)] focus-visible:ring-2 focus-visible:ring-[#0B0E17]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0E17]",
+                "absolute left-1/2 top-1/2 w-[min(78vw,21rem)] origin-bottom cursor-pointer rounded-[1.9rem] border border-black/10 bg-[#F6F4EF] p-4 text-[#16161A] outline-none",
+                "transition-[transform] ease-[cubic-bezier(.2,.8,.2,1)] focus-visible:ring-2 focus-visible:ring-[#16161A]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#16161A]",
                 cardClassName,
               )}
               style={style}
@@ -238,7 +238,7 @@ export function OrbitCardStack({
             >
               <div className="relative">
                 <Portrait item={item} />
-                <span className="absolute right-3 top-3 grid size-11 place-items-center rounded-full bg-[#0B0E17] text-white shadow-lg shadow-black/20">
+                <span className="absolute right-3 top-3 grid size-11 place-items-center rounded-full bg-[#16161A] text-white shadow-lg shadow-black/20">
                   <ArrowUpRight className="size-4" aria-hidden />
                 </span>
               </div>
@@ -246,7 +246,7 @@ export function OrbitCardStack({
                 <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-[#4B556C]">
                   {item.role}
                 </p>
-                <h3 className="mt-2 text-[2rem] font-semibold leading-none tracking-[-0.04em] text-[#0B0E17]">
+                <h3 className="mt-2 text-[2rem] font-semibold leading-none tracking-[-0.04em] text-[#16161A]">
                   {item.name}
                 </h3>
                 <p className="mt-4 max-w-[17rem] text-[0.98rem] font-medium leading-[1.42] tracking-[-0.01em] text-[#1B2236]">

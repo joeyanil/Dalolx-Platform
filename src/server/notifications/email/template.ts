@@ -1,4 +1,4 @@
-import { BRAND } from "@/lib/brand";
+import { BRAND, SITE } from "@/lib/brand";
 
 export function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -32,7 +32,7 @@ export function renderNotificationEmail({ subject, body, fullLink, appUrl }: Ema
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${b || s}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F8FC;"><tr><td align="center" style="padding:24px 12px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #E3E8F2;">
-    <tr><td style="background:${BRAND.obsidian};padding:20px 24px;border-bottom:3px solid ${BRAND.cyan};">
+    <tr><td style="background:${BRAND.obsidian};padding:20px 24px;border-bottom:3px solid ${SITE.ember};">
       <a href="${escapeHtml(appUrl)}" style="text-decoration:none;"><img src="${logo}" width="150" alt="Dalolx" style="display:block;border:0;height:auto;max-width:150px;"></a>
     </td></tr>
     <tr><td style="padding:28px 24px 8px;font-family:${font};">

@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { CheckCircle2, XCircle, Info, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { usePrefersReducedMotion } from "./motion/reduced-motion";
@@ -31,6 +31,16 @@ const TONE_ICON: Record<ToastTone, typeof CheckCircle2> = {
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const reduced = usePrefersReducedMotion();
+  // Toasts live outside the signed-in frame, so they follow the page's light/dark setting themselves.
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    const read = () => setDark(root.classList.contains("dark"));
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
 
   const show = useCallback((message: string, tone: ToastTone = "info") => {
     const id = crypto.randomUUID();
@@ -44,7 +54,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={{ show }}>
       {children}
       <div
-        className="fixed bottom-4 right-4 z-50 flex flex-col gap-2" /* z-50 === Z_INDEX.toast; a style attribute is dropped by the CSP */
+        className={cn("dash fixed bottom-[calc(env(safe-area-inset-bottom,0px)+6rem)] left-4 right-4 z-50 flex flex-col gap-2 sm:bottom-4 sm:left-auto sm:right-4", dark && "dark")} /* z-50 === Z_INDEX.toast; a style attribute is dropped by the CSP */
         aria-live="polite"
       >
         {toasts.map((t) => {
@@ -54,10 +64,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               key={t.id}
               role="status"
               className={cn(
-                "flex items-center gap-2 rounded-md border bg-surface px-4 py-3 shadow-md dark:bg-surface-dark-elevated",
-                t.tone === "success" && "border-success/30",
-                t.tone === "error" && "border-error/30",
-                t.tone === "info" && "border-border-subtle dark:border-border-subtle-dark"
+                "clay clay-rise flex items-center gap-3 px-4 py-3.5 sm:min-w-[300px]"
               )}
               style={{
                 opacity: 1,
@@ -66,13 +73,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               }}
             >
               <Icon className={cn(
-                "h-4 w-4 shrink-0",
-                t.tone === "success" && "text-success",
-                t.tone === "error" && "text-error",
-                t.tone === "info" && "text-info"
+                "h-5 w-5 shrink-0",
+                t.tone === "success" && "text-dash-good",
+                t.tone === "error" && "text-dash-crit",
+                t.tone === "info" && "text-dash-accent"
               )} aria-hidden="true" />
-              <span className="text-body-sm text-text-primary dark:text-text-primary-dark">{t.message}</span>
-              <button onClick={() => dismiss(t.id)} aria-label="Dismiss notification" className="ml-2 text-text-tertiary hover:text-text-primary">
+              <span className="flex-1 text-body-sm font-medium text-dash-text">{t.message}</span>
+              <button onClick={() => dismiss(t.id)} aria-label="Dismiss notification" className="ml-1 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-dash-text-3 hover:text-dash-text">
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>

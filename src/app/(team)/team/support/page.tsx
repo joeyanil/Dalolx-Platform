@@ -31,11 +31,11 @@ export default async function TeamSupportPage({ searchParams }: { searchParams: 
     for (const p of profiles ?? []) names[p.id as string] = (p.display_name as string | null) || (p.full_name as string | null) || "Unnamed";
   }
   const href = (s: string, m: boolean) => `/team/support?${new URLSearchParams({ ...(s !== "all" ? { status: s } : {}), ...(m ? { mine: "1" } : {}) }).toString()}`;
-  const chip = (active: boolean) => `rounded-full border px-3 py-1 text-caption ${active ? "border-accent bg-accent/10 text-accent-text dark:text-accent-text-dark" : "border-border-subtle text-text-secondary dark:border-border-subtle-dark dark:text-text-secondary-dark"}`;
+  const chip = (active: boolean) => `inline-flex min-h-[44px] cursor-pointer items-center rounded-full px-4 text-body-sm font-medium ${active ? "clay-accent" : "clay clay-press text-dash-text-2 hover:text-dash-text"}`;
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Support" />
+      <PageHeader title="Support" description={`${all.filter((r) => r.status === "open").length} open, ${all.filter((r) => r.status === "in_progress").length} in progress. Each client is waiting on an answer here, so start at the top.`} />
       <nav aria-label="Filter requests" className="flex flex-wrap items-center gap-2">
         {FILTERS.map((s) => (
           <Link key={s} href={href(s, onlyMine)} className={chip(filter === s)} aria-current={filter === s ? "true" : undefined}>{s === "all" ? "All" : STATUS_LABEL[s]}</Link>
@@ -43,7 +43,7 @@ export default async function TeamSupportPage({ searchParams }: { searchParams: 
         <Link href={href(filter, !onlyMine)} className={chip(onlyMine)} aria-current={onlyMine ? "true" : undefined}>Assigned to me</Link>
       </nav>
       {visible.length === 0 ? (
-        <EmptyState icon={<LifeBuoy className="h-6 w-6" />} title="No requests here" description="Support requests from clients appear here." />
+        <EmptyState icon={<LifeBuoy className="h-6 w-6" />} title={filter === "all" && !onlyMine ? "No support requests" : "Nothing in this view"} description={filter === "all" && !onlyMine ? "No client has asked for help yet. Their questions will appear here, with the project they relate to." : "Try another status, or switch off Assigned to me to see the whole queue."} />
       ) : (
         <SupportQueue rows={visible} canHandle={hasPermission === true || founderTier === true} userId={user.id} names={names} />
       )}

@@ -38,7 +38,7 @@ export default async function TeamTasksPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Tasks" description="Internal work tracking — clients never see these." />
+      <PageHeader title="Tasks" description="The team's work, by stage. Move a card when you start or finish it. Clients never see any of this." />
       <TaskBoard tasks={tasks} today={todayIso()} userId={user.id} canManage={canManage} projects={projects ?? []} members={members} />
     </div>
   );

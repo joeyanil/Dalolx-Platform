@@ -63,17 +63,17 @@ export function MessageAttachment({ fileId, mimeType, sizeBytes }: MessageAttach
       onClick={open}
       disabled={loading}
       className={cn(
-        "flex items-center gap-2 rounded-md border border-border-subtle bg-background/60 px-2.5 py-1.5 text-left text-caption",
-        "hover:bg-background disabled:cursor-wait",
-        "dark:border-border-subtle-dark dark:bg-surface-dark-raised dark:hover:bg-surface-dark-raised/70"
+        "flex items-center gap-2 rounded-md border border-dash-line bg-dash-soft px-2.5 py-1.5 text-left text-caption",
+        "hover:bg-dash-soft disabled:cursor-wait",
+        ""
       )}
     >
-      <Icon className={cn("h-3.5 w-3.5 shrink-0 text-text-tertiary", loading && "animate-spin")} aria-hidden="true" />
+      <Icon className={cn("h-3.5 w-3.5 shrink-0 text-dash-text-3", loading && "animate-spin")} aria-hidden="true" />
       <span className="flex flex-col">
-        <span className="font-medium text-text-primary dark:text-text-primary-dark">
-          {error ? "Couldn't open — retry" : labelFor(mimeType)}
+        <span className="font-medium text-dash-text">
+          {error ? "Couldn't open it. Tap to retry" : labelFor(mimeType)}
         </span>
-        {size && !error && <span className="text-text-tertiary">{size}</span>}
+        {size && !error && <span className="text-dash-text-3">{size}</span>}
       </span>
     </button>
   );

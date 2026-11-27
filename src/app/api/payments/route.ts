@@ -73,10 +73,10 @@ export async function POST(request: NextRequest) {
   const { error: proofError } = await supabase.from("payment_proofs").insert({
     payment_id: payment.id,
     screenshot_file_id: d.screenshotFileId,
-    transaction_reference: d.transactionReference,
+    transaction_reference: d.transactionReference?.trim() ?? "",
     amount_claimed: d.amount,
     method: d.method,
-    transaction_datetime: d.transactionDatetime,
+    transaction_datetime: d.transactionDatetime ?? new Date().toISOString(),
   });
   if (proofError) {
     // The payment row already exists at this point — leaving it in place

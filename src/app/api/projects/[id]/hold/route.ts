@@ -6,7 +6,7 @@ import { writeAuditEvent } from "@/server/audit/log";
 import { notifyProjectOnHold } from "@/server/notifications/domain-events";
 import { toSafeApiError } from "@/lib/safe-api-error";
 
-const paramsSchema = z.object({ id: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid() });
 const bodySchema = z.object({
   waitingOn: z.enum(["client", "team", "payment", "external_dependency"]),
   reason: z.string().trim().max(500).optional(),

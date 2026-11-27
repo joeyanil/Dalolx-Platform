@@ -6,7 +6,7 @@ import "server-only";
 export function getEmailApiKey(): string {
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) {
-    throw new Error("Email provider misconfigured — missing BREVO_API_KEY");
+    throw new Error("Email provider misconfigured, missing BREVO_API_KEY");
   }
   return apiKey;
 }
@@ -28,5 +28,5 @@ export function getNotificationSender(): NotificationSender {
     return name ? { email: m[2]!, name } : { email: m[2]! };
   }
   if (/^[^<>\s]+@[^<>\s]+$/.test(from.trim())) return { email: from.trim() };
-  throw new Error("NOTIFICATION_EMAIL_FROM not configured — expected 'a@b.com' or 'Name <a@b.com>'");
+  throw new Error("NOTIFICATION_EMAIL_FROM not configured, expected 'a@b.com' or 'Name <a@b.com>'");
 }

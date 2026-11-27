@@ -43,10 +43,10 @@ export function QuickBriefPanel() {
   if (pathname.startsWith("/contact") || !armed) return null;
 
   return (
-    <div ref={wrapRef} className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30">
+    <div ref={wrapRef} className="fixed bottom-[calc(max(1rem,env(safe-area-inset-bottom))+5.25rem)] right-4 z-30 md:bottom-[max(1rem,env(safe-area-inset-bottom))]">
       <FloatingPanelRoot>
         <FloatingPanelTrigger title="Quick project brief">
-          <PenLine className="h-4 w-4 text-[#5CE3FC]" aria-hidden="true" />
+          <PenLine className="h-4 w-4 text-[#F26B45]" aria-hidden="true" />
           <span>Quick brief</span>
         </FloatingPanelTrigger>
         <FloatingPanelContent className="w-[19rem] sm:w-80">

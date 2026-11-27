@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!project) return { title: "Project not found", robots: { index: false } };
   return {
     title: project.title,
-    description: metaDescription(project.summary ?? project.description, `${project.title} — a Dalolx project.`),
+    description: metaDescription(project.summary ?? project.description, `${project.title}, a Dalolx project.`),
     alternates: { canonical: `/portfolio/${project.slug}` },
   };
 }

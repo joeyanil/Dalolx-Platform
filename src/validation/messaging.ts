@@ -11,11 +11,11 @@ export const sendMessageSchema = z
   .object({
     clientMessageId: z.string().min(1).max(128),
     body: z.string().trim().max(MESSAGE_BODY_MAX).default(""),
-    attachmentFileIds: z.array(z.string().uuid()).max(10).default([]),
+    attachmentFileIds: z.array(z.guid()).max(10).default([]),
     // Threads/replies (founder decision, 2026-09-12) — a flat reply
     // reference, validated server-side (same-conversation, exists) by
     // fn_send_message's trigger, not re-derived here.
-    parentMessageId: z.string().uuid().optional(),
+    parentMessageId: z.guid().optional(),
   })
   .refine((v) => v.body.length > 0 || v.attachmentFileIds.length > 0, {
     message: "a message needs a body or at least one attachment",
@@ -35,7 +35,7 @@ export const toggleReactionSchema = z.object({
 // see (RLS-filtered, not an app-layer scope decision — see 0026 §3).
 export const searchMessagesQuerySchema = z.object({
   q: z.string().trim().min(1).max(200),
-  conversationId: z.string().uuid().optional(),
+  conversationId: z.guid().optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 
@@ -44,7 +44,7 @@ export const editMessageSchema = z.object({
 });
 
 export const startDirectConversationSchema = z.object({
-  otherUserId: z.string().uuid(),
+  otherUserId: z.guid(),
 });
 
 export const listMessagesQuerySchema = z.object({

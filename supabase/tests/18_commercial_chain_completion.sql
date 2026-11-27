@@ -26,7 +26,7 @@ insert into auth.users (id, email) values
 -- Phase 10 (migration 0042): the verifier/approver must actually hold the payment permissions; the fixture used to
 -- name an engineer-with-no-role here, which only worked because nothing checked.
 select fn_grant_owner('c0000000-0000-0000-0000-000000000001', null);
-insert into user_roles (user_id, role_id, approved_by) select 'c0000000-0000-0000-0000-000000000001', id, 'c0000000-0000-0000-0000-000000000001' from roles where key = 'founder';
+insert into user_roles (user_id, role_id, approved_by) select 'c0000000-0000-0000-0000-000000000001', id, 'c0000000-0000-0000-0000-000000000001' from roles where key = 'founder' on conflict (user_id, role_id) do nothing;
 insert into organizations (id, name, kind) values ('c0000000-0000-0000-0000-0000000000a1','O3','client');
 -- Phase 10 (migration 0039): the deciding actor must be a member of the project's CLIENT org — the fixture now says so.
 insert into organization_members (organization_id, user_id, org_role) values ('c0000000-0000-0000-0000-0000000000a1', 'c0000000-0000-0000-0000-000000000002', 'org_admin');

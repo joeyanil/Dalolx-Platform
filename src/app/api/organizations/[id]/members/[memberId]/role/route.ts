@@ -4,7 +4,7 @@ import { writeAuditEvent } from "@/server/audit/log";
 import { changeOrganizationMemberRoleSchema } from "@/validation/organizations";
 import { z } from "zod";
 
-const paramsSchema = z.object({ id: z.string().uuid(), memberId: z.string().uuid() });
+const paramsSchema = z.object({ id: z.guid(), memberId: z.guid() });
 
 // 03_API_CONTRACTS.md §2. Was an empty stub directory. Unlike the routes
 // that call a SECURITY DEFINER function via the admin client, this one

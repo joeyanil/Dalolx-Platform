@@ -1,107 +1,114 @@
 import Link from "next/link";
-import { FolderKanban, Plus } from "lucide-react";
+import { ArrowUpRight, FolderKanban, Plus } from "lucide-react";
 import { createServerSupabaseClient } from "@/server/supabase/server-client";
 import { PageHeader } from "@/components/dashboard/PageHeader";
-import { Card } from "@/components/foundations/Card";
 import { StatusBadge } from "@/components/foundations/StatusBadge";
 import { EmptyState } from "@/components/foundations/EmptyState";
+import { ProgressBar } from "@/components/dashboard/ui/ProgressBar";
+import { cn } from "@/lib/cn";
+import { NEXT_ACTION, relativeDays, statusLabel, statusTone } from "@/lib/project-status";
 
-const STATUS_TONE: Record<string, "neutral" | "success" | "warning" | "error" | "info"> = {
-  submitted: "info",
-  under_review: "info",
-  consultation: "info",
-  quote_sent: "warning",
-  awaiting_approval: "warning",
-  approved: "info",
-  deposit_pending: "warning",
-  in_progress: "success",
-  milestone_review: "warning",
-  revision_requested: "warning",
-  milestone_approved: "success",
-  on_hold: "warning",
-  disputed: "error",
-  completed: "success",
-  closed: "neutral",
-  cancelled: "neutral",
+const DONE = new Set(["completed", "closed", "cancelled"]);
+// Statuses where the next move belongs to the client: these cards get a quiet "needs you" marker.
+const NEEDS_YOU = new Set(["quote_sent", "awaiting_approval", "deposit_pending", "milestone_review"]);
+const EMPTY_VIEW: Record<string, string> = {
+  active: "Nothing is in progress right now. Finished work lives under Finished.",
+  done: "No finished projects yet. When one wraps up, it moves here with its files and invoices.",
+  all: "Nothing here yet.",
 };
+const VIEWS = [
+  { key: "active", label: "Active" },
+  { key: "done", label: "Finished" },
+  { key: "all", label: "All" },
+] as const;
 
-// 09_DASHBOARD_UI_SPEC.md §2: "next action needed" per project — a short,
-// client-facing nudge derived from status, not a duplicate of the badge.
-const NEXT_ACTION: Record<string, string> = {
-  submitted: "Waiting on the team to review your request",
-  under_review: "Waiting on the team to review your request",
-  consultation: "A consultation is being scheduled",
-  quote_sent: "A quote is ready — review and respond",
-  awaiting_approval: "Waiting on team approval",
-  approved: "A contract is being prepared",
-  deposit_pending: "Deposit payment needed to begin work",
-  in_progress: "Work is underway",
-  milestone_review: "A milestone is ready for your review",
-  revision_requested: "Revisions requested — waiting on the team",
-  milestone_approved: "Work continues on the next milestone",
-  on_hold: "This project is on hold",
-  disputed: "A dispute is open on this project",
-  completed: "This project is complete",
-  closed: "This project is closed",
-  cancelled: "This project was cancelled",
-};
-
-export default async function ClientProjectsListPage() {
+export default async function ClientProjectsListPage({ searchParams }: { searchParams?: Promise<{ view?: string }> } = {}) {
   const supabase = await createServerSupabaseClient();
-  const { data: projects, error } = await supabase
-    .from("projects")
-    .select("id, title, status, created_at, updated_at")
-    .order("updated_at", { ascending: false });
-
+  const [{ data: projects, error }, { data: milestones }] = await Promise.all([
+    supabase.from("projects").select("id, title, status, created_at, updated_at").order("updated_at", { ascending: false }),
+    supabase.from("milestones").select("project_id, status"),
+  ]);
   if (error) throw new Error("Could not load your projects.");
 
+  const all = projects ?? [];
+  const requested = (await searchParams)?.view;
+  const activeCount = all.filter((p) => !DONE.has(p.status)).length;
+  // Default to the active projects, unless there are none (then show everything rather than an empty list).
+  const view = requested === "done" || requested === "all" || requested === "active" ? requested : activeCount > 0 ? "active" : "all";
+  const shown = view === "all" ? all : view === "active" ? all.filter((p) => !DONE.has(p.status)) : all.filter((p) => DONE.has(p.status));
+  const counts = { active: activeCount, done: all.length - activeCount, all: all.length };
+  const progress = (id: string) => {
+    const ms = (milestones ?? []).filter((m) => m.project_id === id);
+    return { total: ms.length, done: ms.filter((m) => m.status === "approved").length };
+  };
+
+  const waiting = all.filter((p) => NEEDS_YOU.has(p.status)).length;
+  const cta = "clay-accent clay-press inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-6 text-body-sm font-semibold";
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title="Projects"
-        actions={
-          <Link
-            href="/dashboard/projects/new"
-            className="inline-flex h-9 items-center gap-2 rounded-md bg-action px-3 text-body-sm font-medium text-background hover:bg-action-hover dark:bg-action-dark dark:text-action-active dark:hover:bg-action-dark-hover"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" /> Submit new request
-          </Link>
-        }
+        description={all.length === 0 ? "Your requests will live here, each with its own timeline." : waiting > 0 ? `${waiting} ${waiting === 1 ? "project is" : "projects are"} waiting on a decision from you.` : "Everything you've asked us to build, and where each one stands."}
+        actions={<Link href="/dashboard/projects/new" className={cta}><Plus className="h-4 w-4" aria-hidden="true" /> Submit new request</Link>}
       />
 
-      {!projects || projects.length === 0 ? (
+      {all.length === 0 ? (
         <EmptyState
           icon={<FolderKanban className="h-6 w-6" />}
           title="No projects yet"
-          description="Submit your first request and the team will follow up."
-          action={
-            <Link
-              href="/dashboard/projects/new"
-              className="inline-flex h-9 items-center rounded-md bg-action px-4 text-body-sm font-medium text-background hover:bg-action-hover dark:bg-action-dark dark:text-action-active dark:hover:bg-action-dark-hover"
-            >
-              Submit new request
-            </Link>
-          }
+          description="Tell us what you want to build. A person reads it, asks anything that's unclear, and sends a quote once the idea is clear."
+          action={<Link href="/dashboard/projects/new" className={cta}>Send your first request</Link>}
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {projects.map((p) => (
-            <Link key={p.id} href={`/dashboard/projects/${p.id}`}>
-              <Card className="flex h-full flex-col gap-3 transition-colors hover:border-border-strong dark:hover:border-border-strong-dark">
-                <div className="flex items-start justify-between gap-3">
-                  <h2 className="text-h4 font-medium text-text-primary dark:text-text-primary-dark">{p.title}</h2>
-                  <StatusBadge label={p.status.replace(/_/g, " ")} tone={STATUS_TONE[p.status] ?? "neutral"} />
-                </div>
-                <p className="text-body-sm text-text-secondary dark:text-text-secondary-dark">
-                  {NEXT_ACTION[p.status] ?? "—"}
-                </p>
-                <p className="mt-auto text-caption text-text-tertiary">
-                  Last activity {new Date(p.updated_at ?? p.created_at).toLocaleDateString()}
-                </p>
-              </Card>
-            </Link>
-          ))}
-        </div>
+        <>
+          <nav aria-label="Filter projects" className="clay-well inline-flex w-fit gap-1 p-1.5">
+            {VIEWS.map((v) => (
+              <Link
+                key={v.key}
+                href={`/dashboard/projects?view=${v.key}`}
+                aria-current={view === v.key ? "page" : undefined}
+                className={cn(
+                  "inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 text-body-sm font-semibold transition-colors",
+                  view === v.key ? "clay-accent" : "text-dash-text-2 hover:text-dash-text",
+                )}
+              >
+                {v.label}
+                <span className={cn("rounded-full px-2 text-caption tabular-nums", view === v.key ? "bg-black/15" : "bg-dash-soft")}>{counts[v.key]}</span>
+              </Link>
+            ))}
+          </nav>
+
+          {shown.length === 0 ? (
+            <p className="clay-well p-6 text-center text-body-sm text-dash-text-2">{EMPTY_VIEW[view]}</p>
+          ) : (
+            <ul className="clay-stagger grid gap-4 sm:grid-cols-2">
+              {shown.map((p) => {
+                const { done, total } = progress(p.id);
+                return (
+                  <li key={p.id} className="min-w-0">
+                    <Link href={`/dashboard/projects/${p.id}`} className="clay clay-lift group flex h-full flex-col gap-3 p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <h2 className="min-w-0 truncate text-h4 font-semibold text-dash-text">{p.title}</h2>
+                        <StatusBadge label={statusLabel(p.status)} tone={statusTone(p.status)} />
+                      </div>
+                      <p className="flex items-center gap-2 text-body-sm text-dash-text-2">
+                        {NEEDS_YOU.has(p.status) && <span className="dash-ping relative inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-dash-accent"><span className="sr-only">Needs you: </span></span>}
+                        {NEXT_ACTION[p.status] ?? "-"}
+                      </p>
+                      {total > 0 && (
+                        <div>
+                          <ProgressBar size="sm" value={(done / total) * 100} label={`${p.title}: ${done} of ${total} milestones approved`} />
+                          <p className="mt-1.5 text-caption tabular-nums text-dash-text-3">{done === total ? "Every milestone is signed off" : `${done} of ${total} milestones signed off`}</p>
+                        </div>
+                      )}
+                      <p className="mt-auto flex items-center justify-between text-caption text-dash-text-3">Last activity {relativeDays(p.updated_at ?? p.created_at)}<ArrowUpRight className="h-4 w-4 text-dash-text-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-dash-accent" aria-hidden="true" /></p>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
       )}
     </div>
   );
