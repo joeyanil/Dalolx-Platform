@@ -203,19 +203,3 @@ describe("team /team/projects (list + filters)", () => {
     expect(screen.getByRole("link", { name: /^Completed/ })).toHaveAttribute("href", "/team/projects?status=completed&client=o1");
   });
 });
-
-describe("owner /owner/audit-logs (Invariant 12)", () => {
-  it("writes its own AUDIT_LOG_ACCESSED event on every page view, and shows the disclosure note", async () => {
-    use({ audit_logs: { data: [] } });
-    const { default: Page } = await import("@/app/(owner)/owner/audit-logs/page");
-    await renderPage(Page, { searchParams: Promise.resolve({}) });
-    expect(writeAuditEvent).toHaveBeenCalledWith(expect.objectContaining({ actorId: "user-1", action: "AUDIT_LOG_ACCESSED", entityType: "audit_logs" }));
-    expect(screen.getByText(/access to this page is logged/i)).toBeInTheDocument();
-  });
-  it("throws on a query failure without suppressing the access event already sent", async () => {
-    use({ audit_logs: { data: null, error: { message: "boom" } } });
-    const { default: Page } = await import("@/app/(owner)/owner/audit-logs/page");
-    await expect((Page as (p: unknown) => Promise<unknown>)({ searchParams: Promise.resolve({}) })).rejects.toThrow("Could not load audit logs.");
-    expect(writeAuditEvent).toHaveBeenCalledWith(expect.objectContaining({ action: "AUDIT_LOG_ACCESSED" }));
-  });
-});

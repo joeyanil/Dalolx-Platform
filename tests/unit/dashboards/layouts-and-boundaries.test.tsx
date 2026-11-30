@@ -140,7 +140,7 @@ describe("Phase 8 route coverage", () => {
   const routes: Record<string, string[]> = {
     "(client)/dashboard": ["", "projects", "projects/[id]", "projects/[id]/milestones", "payments", "messages", "files", "notifications", "settings", "support"],
     "(team)/team": ["", "requests", "projects", "projects/[id]", "tasks", "clients", "messages", "payments", "contracts", "team", "portfolio", "reports", "notifications", "settings"],
-    "(owner)/owner": ["", "roles", "audit-logs", "security", "financial", "content", "settings"],
+    "(owner)/owner": ["", "roles", "security", "financial", "content", "settings"],
   };
   for (const [root, subs] of Object.entries(routes)) {
     for (const sub of subs) {

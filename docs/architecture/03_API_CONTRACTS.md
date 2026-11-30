@@ -215,7 +215,7 @@ Each row was written from the route's own code. "RLS only" means the route check
 | Endpoint | Auth | Authz | Validation | Business rules | Side effects | Errors |
 |---|---|---|---|---|---|---|
 | `GET /api/health` | none | public | — | `{ status: "ok", timestamp }`; deliberately no Supabase/R2 call, so it tells "the Worker is up" apart from "a dependency is down" (deploy smoke check) | — | — |
-| `GET /api/audit-logs/export` | team session | founder/owner, checked explicitly (`fn_is_founder_or_owner`) **before** anything is recorded | optional `entity_type` | CSV, newest 2000 rows | audit `AUDIT_LOG_ACCESSED` (`via: export`) written first, awaited (Invariant 12) | `401` · `403` · `500` |
+| `GET /api/audit-logs/export` [^no-route-ssr] | team session | founder/owner, checked explicitly (`fn_is_founder_or_owner`) **before** anything is recorded | optional `entity_type` | CSV, newest 2000 rows | audit `AUDIT_LOG_ACCESSED` (`via: export`) written first, awaited (Invariant 12) | `401` · `403` · `500` |
 | `GET /api/financial/export` | team session | team only (`fn_is_team()`, explicit; Phase 13 owner decision) | — | CSV of refund history (id, date, amount, currency, project, reason) | — | `401` · `403` · `500` |
 | `GET /api/conversations/search` | session | RLS only (`messages_read`: conversation members) | query `q`, optional `conversationId`, `limit` | full-text search over `messages.body_tsv`; hidden messages excluded | — | `400` · `401` |
 | `GET /api/messages/:id` | session | RLS only (conversation members) | `:id` uuid | returns `id, sender_id, body, hidden_at` (used to resolve a reply's quoted parent) | — | `400` · `401` · not visible → empty/404 |

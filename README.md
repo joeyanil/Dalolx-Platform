@@ -54,8 +54,8 @@ service-role key never appears outside `src/server/**`; every database function 
 ## Deploying
 
 Merging to `main` runs `.github/workflows/deploy.yml` (links Supabase, applies migrations, builds with OpenNext, deploys the Worker,
-smoke-tests `/api/health`). GitHub environment/secret names are listed in `docs/runbooks/launch-checklist.md` §1; daily encrypted
-backups and the restore drill are in `docs/runbooks/backup-restore.md`.
+smoke-tests `/api/health`). GitHub environment/secret names are listed in `docs/runbooks/launch-checklist.md` §1.
+There are no application-level backups by owner decision.
 
 ## Public-site environment variables (Phase 9/10)
 

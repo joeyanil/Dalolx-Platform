@@ -18,6 +18,7 @@ const INTENTIONALLY_ROUTELESS = new Set([
   "PATCH /api/quotes/:x/items",        // quote items are edited through the draft-version flow (footnote on the row)
   "GET /api/organizations/:x",         // served by Server Components (footnote no-route-ssr)
   "GET /api/audit-logs",               // served by the audit page; export has its own route (footnote no-route-ssr)
+  "GET /api/audit-logs/export",        // removed by owner decision: the Audit logs screen and its CSV export no longer exist (recording continues)
 ]);
 
 const norm = (path: string) => path.split("?")[0]!.replace(/\[[^\]]+\]/g, ":x").replace(/:[A-Za-z_]+/g, ":x").replace(/\/+$/, "");

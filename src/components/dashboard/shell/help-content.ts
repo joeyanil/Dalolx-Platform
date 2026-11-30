@@ -32,8 +32,7 @@ const ENTRIES: Record<string, HelpEntry> = {
   "/owner/services": { title: "Services", what: "The catalogue shown on the public Services page.", steps: ["Add, edit or delete categories and services.", "Changes appear on the public page straight away."] },
   "/owner/financial": { title: "Financial reporting", what: "Revenue, open invoices and refunds.", steps: ["Amounts stay in their own currency.", "Export the data as a CSV."] },
   "/owner/roles": { title: "Roles", what: "Who can do what. Read-only.", steps: ["Roles are granted from the team page."] },
-  "/owner/security": { title: "Security", what: "Recent security events and privileged actions.", steps: ["Open the full audit log for search and export."] },
-  "/owner/audit-logs": { title: "Audit log", what: "A record of sensitive actions. Opening this page is itself recorded.", steps: ["Filter by entity, search, or sort by any column."] },
+  "/owner/security": { title: "Security", what: "Recent sign-ins and other security events.", steps: ["Search the list to find a person or event.", "Suspend or restore an account from the Roles page."] },
   "/owner/content": { title: "Content", what: "Site-wide text such as the legal documents.", steps: ["Drafts are not shown publicly until you publish them.", "Every edit is saved as a new version."] },
   "/owner/settings": { title: "System settings", what: "Platform-wide values.", steps: ["Sensitive values are visible to the owner only.", "Ownership can be transferred from here with your password."] },
 };

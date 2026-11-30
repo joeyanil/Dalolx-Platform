@@ -3,6 +3,7 @@ import { runOrphanReconciliation } from "./orphan-reconciliation";
 import { runOnHoldReminders } from "./on-hold-reminders";
 import { runEmailRetry } from "./email-retry";
 import { runMilestoneReminders } from "./milestone-reminders";
+import { runAuditRetention } from "./audit-retention";
 import type { JobDefinition } from "./types";
 
 /**
@@ -45,6 +46,16 @@ export const JOB_DEFINITIONS: readonly JobDefinition[] = [
     failureAlertThreshold: 3,
     async run(admin) {
       return { result: { ...(await runOnHoldReminders(admin)) } };
+    },
+  },
+  {
+    type: "audit_retention",
+    // Old rows only need removing once a day; the windows are days long, so timing within the day is immaterial.
+    intervalMinutes: 1440,
+    leaseMinutes: 15,
+    failureAlertThreshold: 3,
+    async run(admin) {
+      return { result: { ...(await runAuditRetention(admin)) } };
     },
   },
   {

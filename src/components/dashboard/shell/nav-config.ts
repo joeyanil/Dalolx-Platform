@@ -116,7 +116,6 @@ const OWNER: AreaNav = {
     { label: "Protection", items: [
       { href: "/owner/roles", label: "Roles", icon: "roles" },
       { href: "/owner/security", label: "Security", icon: "security" },
-      { href: "/owner/audit-logs", label: "Audit logs", icon: "audit" },
     ] },
     { label: "Account", items: [
       { href: "/owner/settings", label: "Settings", icon: "settings" },
@@ -127,7 +126,6 @@ const OWNER: AreaNav = {
     { href: "/owner", label: "Overview", icon: "overview" },
     { href: "/owner/financial", label: "Financial", icon: "financial" },
     { href: "/owner/security", label: "Security", icon: "security" },
-    { href: "/owner/audit-logs", label: "Audit", icon: "audit" },
   ],
   mobileMore: [
     { href: "/owner/roles", label: "Roles", icon: "roles" },

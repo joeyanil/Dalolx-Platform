@@ -3,8 +3,7 @@
 The software is finished and verified in a sandbox. What remains needs a login the code does not have: **Supabase, Cloudflare, R2 and Resend**.
 Do the sections in this order. Each step says exactly how to check it worked. This file only puts the existing runbooks in sequence; the detail lives there:
 
-- `docs/runbooks/launch-checklist.md` — the full owner checklist (secrets, Auth settings, database, Cloudflare, backups, legal, business settings)
-- `docs/runbooks/backup-restore.md` — backups and the restore drill
+- `docs/runbooks/launch-checklist.md` — the full owner checklist (secrets, Auth settings, database, Cloudflare, legal, business settings)
 - `launch-checklist.md` §9 — what was and was not verified on real infrastructure
 
 > Nothing here was tested against the real services. Treat the first deploy as the real test and watch each "Check" line.
@@ -61,8 +60,6 @@ Do the sections in this order. Each step says exactly how to check it worked. Th
    ```
    Use your real domain (no `*`). If you test from a preview URL, add that origin too and remove it afterwards.
    *Check:* as a client, upload a small PNG on a project → the progress completes and the file appears in the list. A browser console error mentioning CORS means this rule is wrong.
-4. **Backup bucket + lifecycle** — create the second (backup) bucket and the `backup` GitHub environment exactly as `backup-restore.md` §2 says; then run the Backup workflow once and do the first restore drill (§4 there).
-   `portfolio_public/` (case-study images) is included in the backup by owner decision, so nothing extra is needed.
 5. *Check the whole pipeline:* sign in as the owner → Team → Portfolio → upload an image to a case study → open the public case-study page in a private window → the image shows, and its address starts with your own domain (never an `r2.cloudflarestorage.com` link).
 
 ## 4. Resend (email)

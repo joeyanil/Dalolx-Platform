@@ -18,7 +18,6 @@ beforeEach(() => writeAuditEvent.mockClear());
 
 describe("CSV export routes", () => {
   const routes: Array<[string, string, string, Record<string, FakeResult>]> = [
-    ["audit-logs", "@/app/api/audit-logs/export/route", "audit-logs-", { audit_logs: { data: [{ id: "1", actor_id: "u", action: "x.y", entity_type: "project", entity_id: "e", created_at: "2026-01-01" }] } }],
     ["reports", "@/app/api/reports/export/route", "projects-report-", { projects: { data: [{ id: "p1", title: "A, B", status: "completed", commercial_model: "fixed", created_at: "c", updated_at: "u", organizations: { name: "Acme" } }] } }],
     ["financial", "@/app/api/financial/export/route", "refunds-", { refunds: { data: [{ id: "r1", amount: 50, reason: "dup", created_at: "c", payments: { currency: "USD", project_id: "p", projects: { title: "Site" } } }] } }],
   ];
@@ -50,54 +49,11 @@ describe("CSV export routes", () => {
     });
   }
   it("reports: quotes a title containing a comma and resolves the client name", async () => {
-    use(routes[1]![3], { rpc: { fn_is_team: true } });
+    use(routes[0]![3], { rpc: { fn_is_team: true } });
     const { GET } = await import("@/app/api/reports/export/route");
     const text = await (await GET()).text();
     expect(text).toContain('"A, B"');
     expect(text).toContain("Acme");
-  });
-  it("audit-logs: applies the entity_type filter", async () => {
-    use(routes[0]![3], { rpc: { fn_is_founder_or_owner: true, fn_is_team: true } });
-    const { GET } = await import("@/app/api/audit-logs/export/route");
-    await GET(req("/api/audit-logs/export?entity_type=payment"));
-    expect(fake.calls.filter((c) => c.method === "eq").map((c) => c.args)).toContainEqual(["entity_type", "payment"]);
-  });
-  it("audit-logs export: writes its own AUDIT_LOG_ACCESSED event (Invariant 12) — reading the log is itself audited", async () => {
-    use(routes[0]![3], { rpc: { fn_is_founder_or_owner: true, fn_is_team: true } });
-    const { GET } = await import("@/app/api/audit-logs/export/route");
-    await GET(req("/x"));
-    expect(writeAuditEvent).toHaveBeenCalledWith(expect.objectContaining({ action: "AUDIT_LOG_ACCESSED", entityType: "audit_logs" }));
-  });
-  it("audit-logs export (Phase 10): a logged-in NON-founder gets 403 and records NOTHING — no audit-table spam by any client", async () => {
-    use(routes[0]![3], { rpc: { fn_is_founder_or_owner: false } });
-    const { GET } = await import("@/app/api/audit-logs/export/route");
-    const res = await GET(req("/x"));
-    expect(res.status).toBe(403);
-    expect(writeAuditEvent).not.toHaveBeenCalled();
-    expect(res.headers.get("Content-Type") ?? "").not.toContain("csv");
-  });
-  it("audit-logs export (Phase 10): the access event is AWAITED before the data is returned (not a floating promise)", async () => {
-    use(routes[0]![3], { rpc: { fn_is_founder_or_owner: true, fn_is_team: true } });
-    let release!: () => void;
-    writeAuditEvent.mockImplementationOnce(() => new Promise<void>((r) => { release = r; }));
-    const { GET } = await import("@/app/api/audit-logs/export/route");
-    let settled = false;
-    const pending = GET(req("/x")).then((r) => { settled = true; return r; });
-    await new Promise((r) => setTimeout(r, 20));
-    expect(settled).toBe(false); // still waiting on the audit write
-    release();
-    expect((await pending).status).toBe(200);
-  });
-  it("audit-logs export: does NOT write an access event for an unauthenticated request", async () => {
-    use(routes[0]![3], { user: null, rpc: { fn_is_founder_or_owner: true, fn_is_team: true } });
-    const { GET } = await import("@/app/api/audit-logs/export/route");
-    await GET(req("/x"));
-    expect(writeAuditEvent).not.toHaveBeenCalled();
-  });
-  it("audit-logs: exports only the whitelisted columns", async () => {
-    use({ audit_logs: { data: [{ id: "1", actor_id: "u", action: "a", entity_type: "t", entity_id: "e", created_at: "c", metadata: "SECRET" }] } });
-    const { GET } = await import("@/app/api/audit-logs/export/route");
-    expect(await (await GET(req("/x"))).text()).not.toContain("SECRET");
   });
 });
 

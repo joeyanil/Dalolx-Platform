@@ -58,14 +58,14 @@ describe("CI/deploy workflow guards point at things that exist", () => {
 });
 
 describe("Phase 11 workflow least privilege", () => {
-  it.each(["ci", "deploy", "backup"])("%s.yml declares restricted token permissions at the top level", (name) => {
+  it.each(["ci", "deploy"])("%s.yml declares restricted token permissions at the top level", (name) => {
     const y = read(`.github/workflows/${name}.yml`).split("\n").filter((l) => !l.trim().startsWith("#")).join("\n");
     expect(y).toMatch(/^permissions:\n  contents: read/m);
     expect(y).not.toMatch(/^permissions:\s*write-all/m);
     expect(y).not.toMatch(/pull_request_target/);
   });
   it("no workflow interpolates attacker-controllable event fields into a shell script", () => {
-    for (const name of ["ci", "deploy", "backup"]) {
+    for (const name of ["ci", "deploy"]) {
       expect(read(`.github/workflows/${name}.yml`), name).not.toMatch(/\$\{\{\s*github\.(event\.(pull_request|issue|comment|head_commit)|head_ref)/);
     }
   });
@@ -110,75 +110,6 @@ describe("open-redirect hardening (Phase 10, F-12)", () => {
     expect(src).toContain('from "@/lib/validate-redirect"');
     expect(src).toMatch(/validateRedirectTarget\(\s*searchParams\.get\("next"\)/);
     expect(src).not.toMatch(/next\.startsWith\(["']\/["']\)/);
-  });
-});
-
-describe("Phase 11 backup wiring (Invariants 18 & 19)", () => {
-  const b = read(".github/workflows/backup.yml");
-  const live = b.split("\n").filter((l) => !l.trim().startsWith("#")).join("\n");
-
-  it("runs on a schedule at least daily (RPO <= 24h) and can be started by hand", () => {
-    expect(live).toMatch(/schedule:\s*\n\s*- cron: "\d+ \d+ \* \* \*"/);
-    expect(live).toContain("workflow_dispatch");
-  });
-
-  it("uses its own `backup` environment, never the deploy `production` one (credential isolation)", () => {
-    expect(live).toMatch(/environment: backup/);
-    expect(live).not.toMatch(/environment: production/);
-    expect(live).not.toMatch(/CLOUDFLARE_API_TOKEN|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_ACCESS_TOKEN/);
-  });
-
-  it("the deploy workflow cannot read backup credentials", () => {
-    expect(read(".github/workflows/deploy.yml")).not.toMatch(/secrets\.BACKUP_/);
-  });
-
-  it("CI can ENCRYPT but never DECRYPT: only the age public recipient exists in GitHub, never an identity/private key", () => {
-    expect(live).toMatch(/BACKUP_AGE_RECIPIENT/);
-    expect(live).not.toMatch(/AGE_IDENTITY|AGE-SECRET-KEY|age_private|BACKUP_AGE_(PRIVATE|IDENTITY|KEY)\b/i);
-  });
-
-  it("every script the workflow runs exists and is executable", () => {
-    for (const m of live.matchAll(/run: (\.\/scripts\/[\w./-]+)/g)) {
-      expect(existsSync(m[1]!), m[1]).toBe(true);
-      expect(statSync(m[1]!).mode & 0o111, `${m[1]} not executable`).toBeGreaterThan(0);
-    }
-  });
-
-  it("a failed run opens a visible issue (never fails silently)", () => {
-    expect(live).toMatch(/if: \$\{\{ failure\(\) \}\}/);
-    expect(live).toMatch(/gh issue create/);
-  });
-
-  it("the migration-drift check runs on the schedule, is wired into the failure alert, and never writes to production", () => {
-    expect(live).toMatch(/drift:/);
-    expect(live).toMatch(/\.\/scripts\/check-migration-drift\.sh/);
-    expect(live).toMatch(/needs: \[database, files, drift\]/);
-    const sh = read("scripts/check-migration-drift.sh");
-    expect(sh).toMatch(/REFUSED: SCRATCH_URL is the live DATABASE_URL/);
-    // every psql/pg_dump that touches the live DATABASE_URL is a read: no DDL/DML keywords are ever sent to it
-    const liveCalls = sh.split("\n").filter((l) => /"\$DATABASE_URL"/.test(l) && !l.trim().startsWith("#")).join("\n");
-    expect(liveCalls).not.toMatch(/\b(insert|update|delete|drop|alter|create|truncate|grant|revoke)\b/i);
-  });
-
-  it("backup-db tests the dump by restoring it BEFORE uploading anything", () => {
-    const s = read("scripts/backup/backup-db.sh");
-    expect(s.indexOf("SCRATCH_RESTORE_URL")).toBeGreaterThan(-1);
-    expect(s.indexOf("verify-backup-restore.sh")).toBeLessThan(s.indexOf("rclone copy"));
-    expect(live).toMatch(/SCRATCH_RESTORE_URL: postgresql:\/\//);
-  });
-
-  it("the files backup COPIES, never SYNCS (a deletion/corruption in the primary must not reach the backup)", () => {
-    const s = read("scripts/backup/backup-r2.sh").split("\n").filter((l) => !l.trim().startsWith("#")).join("\n");
-    expect(s).toMatch(/rclone copy /);
-    expect(s).not.toMatch(/rclone (sync|move|purge|delete)/);
-    expect(s).toMatch(/contract_legal.*payment_evidence.*milestone_deliverable.*final_deliverable.*portfolio_public/); // portfolio_public: owner decision, Phase 13
-    expect(s).not.toMatch(/for category in [^;]*message_attachment/);
-  });
-
-  it("the restore drill refuses a non-empty target and the production URL", () => {
-    const s = read("scripts/verify-backup-restore.sh");
-    expect(s).toMatch(/REFUSED: RESTORE_DATABASE_URL is the production DATABASE_URL/);
-    expect(s).toMatch(/REFUSED: the restore target already has/);
   });
 });
 
@@ -269,12 +200,12 @@ describe("Phase 12: email goes only through the delivery queue", () => {
 });
 
 describe("Phase 12: scheduled jobs and migrations are consistent", () => {
-  it("the job registry runs the four documented jobs", () => {
+  it("the job registry runs exactly the documented jobs (the four originals plus the audit retention clean-up)", () => {
     const r = read("src/server/jobs/registry.ts");
-    for (const t of ["orphan_reconciliation", "on_hold_reminders", "milestone_reminders", "email_retry"]) {
+    for (const t of ["orphan_reconciliation", "on_hold_reminders", "milestone_reminders", "email_retry", "audit_retention"]) {
       expect(r, t).toContain(`type: "${t}"`);
     }
-    expect((r.match(/type: "/g) ?? []).length).toBe(4);
+    expect((r.match(/type: "/g) ?? []).length).toBe(5);
   });
 
   it("migrations are numbered contiguously from 1 with no gap and no duplicate (a gap hides a lost migration)", () => {

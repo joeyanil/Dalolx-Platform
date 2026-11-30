@@ -16,7 +16,7 @@ export default async function OwnerOverviewPage() {
   const supabase = await createServerSupabaseClient();
   const [
     { count: projectCount, error: e1 }, { count: activeCount, error: e2 }, { count: orgCount, error: e3 }, { count: pendingPayments, error: e4 },
-    { data: statuses }, { data: verified }, { data: invoices }, { count: openDisputes }, { data: events },
+    { data: statuses }, { data: verified }, { data: invoices }, { count: openDisputes },
   ] = await Promise.all([
     supabase.from("projects").select("id", { count: "exact", head: true }),
     supabase.from("projects").select("id", { count: "exact", head: true }).eq("status", "in_progress"),
@@ -26,7 +26,6 @@ export default async function OwnerOverviewPage() {
     supabase.from("payments").select("amount, currency").eq("status", "verified"),
     supabase.from("invoices").select("amount, currency").in("status", ["issued", "partially_paid"]),
     supabase.from("disputes").select("id", { count: "exact", head: true }).eq("status", "open"),
-    supabase.from("audit_logs").select("id, action, created_at").order("created_at", { ascending: false }).limit(5),
   ]);
   if (e1 || e2 || e3 || e4) throw new Error("Could not load the owner overview.");
 
@@ -79,22 +78,6 @@ export default async function OwnerOverviewPage() {
       <Reveal><section aria-label="Pipeline" className="clay p-5 sm:p-6">
         <SectionHeader title="Pipeline" hint="All projects, by stage" />
         <PipelineBar segments={pipeline} label="Projects by stage" />
-      </section></Reveal>
-
-      <Reveal><section aria-label="Recent security events">
-        <SectionHeader title="Latest activity" hint="From the audit log" href="/owner/audit-logs" />
-        {(events ?? []).length === 0 ? (
-          <p className="clay-well p-5 text-body-sm text-dash-text-2">Nothing recorded yet. Sign-ins, role changes and money movements are logged here as they happen.</p>
-        ) : (
-          <ul className="clay divide-y divide-dash-line/60 p-2">
-            {(events ?? []).map((e) => (
-              <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3">
-                <span className="text-body-sm text-dash-text">{e.action.replace(/_/g, " ").toLowerCase()}</span>
-                <StatusBadge label={relativeDays(e.created_at)} tone="neutral" />
-              </li>
-            ))}
-          </ul>
-        )}
       </section></Reveal>
 
       <ChecklistCard title="Getting started" steps={steps} />

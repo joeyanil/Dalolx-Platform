@@ -1,7 +1,6 @@
 # Launch Checklist (owner actions)
 
-Everything here needs a login the code does not have. Items are in order; do not skip ahead. Companion runbook:
-`docs/runbooks/backup-restore.md`. Status of each item against what was actually verified is in §9.
+Everything here needs a login the code does not have. Items are in order; do not skip ahead. Status of each item against what was actually verified is in §9.
 
 ## 1. GitHub: secrets and variables
 
@@ -21,8 +20,7 @@ Everything here needs a login the code does not have. Items are in order; do not
 | `SUPABASE_PROJECT_REF` | **variable** (new in Phase 11) | the project reference id, needed by `supabase link` |
 | `APP_URL`, `TURNSTILE_SITE_KEY`, `CONTACT_EMAIL`, `CONTACT_EMAIL_SECONDARY`, `CLOUDFLARE_WORKER_HOSTNAME` | variable | |
 
-**Environment `backup`**: the 12 secrets listed in `backup-restore.md` §2. Keep it separate from `production`
-(Invariant 19). Protect `main` (required reviews, no force-push) and restrict who can edit environments.
+Protect `main` (required reviews, no force-push) and restrict who can edit environments.
 
 ## 2. Supabase Auth settings (dashboard only; no `config.toml` exists, so these are not versioned)
 
@@ -48,9 +46,7 @@ Everything here needs a login the code does not have. Items are in order; do not
    direct-message picker, project timeline/team card, support requests, then support close + testimonial re-consent). Run the whole pgTAP suite in CI before merging
    (46 files / 827 assertions at this checkpoint).
 2. **Do not run `supabase test db --linked` against production.** It installs pgTAP *after* the migrations, which
-   (migration 0038) breaks the tests, and tests do not belong on production. Production's security posture is checked
-   read-only by the `drift` job instead (§5 of `backup-restore.md`): RLS forced everywhere, no public EXECUTE on definer
-   functions, schema equals the migrations. CI runs the full pgTAP suite with pgTAP installed first.
+   (migration 0038) breaks the tests, and tests do not belong on production. CI runs the full pgTAP suite with pgTAP installed first.
 3. In the Supabase dashboard restrict the SQL editor / DDL to read-only for everyone but the owner (Invariant 20).
 
 ## 4. Cloudflare
@@ -62,7 +58,7 @@ Everything here needs a login the code does not have. Items are in order; do not
 3. Cloudflare must be in front of the Worker so `CF-Connecting-IP` is always set. Without it, the IP-keyed limits
    (sign-up, public form) are skipped (R-3). On Workers the header is always present.
 
-## 5. Backups: `backup-restore.md` §2, then run the workflow once and do the first restore drill (§4 there).
+## 5. Backups: none. The owner decided not to run application-level backups (the daily backup workflow was removed).
 
 ## 6. Browser pass with the real CSP, then Turnstile
 
@@ -94,8 +90,7 @@ scope-change, IP) are recorded against a project when its client accepts the agr
 Verified in a sandbox (Postgres 16 with the whole pgTAP suite, a local S3 server, local `workerd`, the full unit suite, an offline production build and the bundle-secret audit).
 **Not** verified on live infrastructure: Supabase Auth behaviour and settings, real R2, Resend delivery, the GitHub workflows
 running on GitHub, the drift check against a real Supabase project (platform objects may add differences on the first run),
-the browser pass, and the backup destination. The first real backup, drill and drift run are therefore the production
-verification of the backup and migration tooling.
+and the browser pass.
 
 ## 7. Phase 12 launch decisions to confirm on the day
 
